@@ -34,6 +34,11 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import kg.ec.treecommunity.game.RockPaperScissors;
 import kg.ec.treecommunity.game.TicTacToe;
+import kg.ec.treecommunity.ui.ConnectFourView;
+import kg.ec.treecommunity.ui.DotsAndBoxesView;
+import kg.ec.treecommunity.ui.GameContext;
+import kg.ec.treecommunity.ui.MemoryView;
+import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.Contacts;
 import kg.ec.treecommunity.model.Profiles;
@@ -77,6 +82,18 @@ public final class TreeApp extends Application {
     private final TreeState tree = new TreeState();
     private final VoiceCall voice = new VoiceCall();
     private final TicTacToe game = new TicTacToe();
+
+    /** Games that live in their own classes (ui package) and use the room's generic game event. */
+    private final GameContext gameContext = new GameContext() {
+        public boolean connected() { return isConnected(); }
+        public boolean hosting() { return hosting; }
+        public char mySymbol() { return mySymbol; }
+        public String friendName() { return friendName; }
+        public void send(int id, int action, long value) { sendToFriend(r -> r.sendGame(id, action, value)); }
+        public void log(String text) { addLog(text); }
+    };
+    private final List<NetGameView> moreGames = List.of(
+            new ConnectFourView(gameContext), new DotsAndBoxesView(gameContext), new MemoryView(gameContext));
 
     private Timeline timer;
     private AnimationTimer animation;
@@ -476,6 +493,7 @@ public final class TreeApp extends Application {
                     }
                     game.reset();
                     showGarden();
+                    moreGames.forEach(NetGameView::onConnected);
                 });
             } catch (IOException | IllegalArgumentException e) {
                 ui(id, () -> {
@@ -690,13 +708,17 @@ public final class TreeApp extends Application {
     private Parent buildGameTab() {
         // menu: one button per game, the selected game is shown below
         StackPane games = new StackPane(buildTicTacToe(), buildRockPaperScissors());
+        List<String> names = new ArrayList<>(List.of("Tic-tac-toe", "Rock Paper Scissors"));
+        for (NetGameView g : moreGames) {
+            games.getChildren().add(g.build());
+            names.add(g.title());
+        }
         ToggleGroup group = new ToggleGroup();
-        String[] names = {"Tic-tac-toe", "Rock Paper Scissors"};
-        HBox menu = new HBox(8);
+        FlowPane menu = new FlowPane(8, 8);
         menu.setAlignment(Pos.CENTER);
-        for (int i = 0; i < names.length; i++) {
+        for (int i = 0; i < names.size(); i++) {
             int index = i;
-            ToggleButton b = new ToggleButton(names[i]);
+            ToggleButton b = new ToggleButton(names.get(i));
             b.getStyleClass().add("game-choice");
             b.setToggleGroup(group);
             b.setOnAction(e -> {
@@ -708,11 +730,15 @@ public final class TreeApp extends Application {
             menu.getChildren().add(b);
         }
         ((ToggleButton) menu.getChildren().get(0)).setSelected(true);
-        show(games.getChildren().get(1), false);
+        for (int k = 1; k < games.getChildren().size(); k++) show(games.getChildren().get(k), false);
 
         VBox pane = new VBox(16, menu, games);
         pane.setPadding(new Insets(14, 10, 10, 10));
-        return pane;
+        ScrollPane scroll = new ScrollPane(pane);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.getStyleClass().add("chat-scroll");
+        return scroll;
     }
 
     private Parent buildTicTacToe() {
@@ -821,6 +847,7 @@ public final class TreeApp extends Application {
                     game.reset();
                     refreshGame();
                     newRpsRound(false);
+                    moreGames.forEach(NetGameView::onFriendJoined);
                     sendState();
                     updateConnection();
                     updateCallUi();
@@ -905,6 +932,14 @@ public final class TreeApp extends Application {
                         friendRps = choice;
                         if (myRps != 0) resolveRps();
                         else refreshRps();
+                    }
+                });
+            }
+
+            public void onGame(String who, int gameId, int action, long value) {
+                ui(id, () -> {
+                    for (NetGameView g : moreGames) {
+                        if (g.id() == gameId) g.onRemote(action, value);
                     }
                 });
             }
@@ -1578,6 +1613,7 @@ public final class TreeApp extends Application {
         updateWaterButton();
         refreshGame();
         refreshRps();
+        moreGames.forEach(NetGameView::refresh);
     }
 
     private void addLog(String text) {
