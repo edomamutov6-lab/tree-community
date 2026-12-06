@@ -48,6 +48,14 @@ public class TreeState {
     private double hostFlower = 70;
     private double guestFlower = 70;
 
+    public TreeState() {
+    }
+
+    /** Starts a fresh garden at a given time (used by tests to control the clock). */
+    public TreeState(long nowMillis) {
+        lastUpdateMillis = nowMillis;
+    }
+
     // ------------------------------------------------------------ health
 
     public synchronized double getHealth() {
@@ -60,14 +68,21 @@ public class TreeState {
 
     /** Waters one person's own flower. byHost = true for the host's flower, false for the guest's. */
     public synchronized void waterFlower(boolean byHost) {
-        tick(System.currentTimeMillis());
+        waterFlower(byHost, System.currentTimeMillis());
+    }
+
+    public synchronized void waterFlower(boolean byHost, long now) {
+        tick(now);
         if (byHost) hostFlower = clamp(hostFlower + FLOWER_WATER_AMOUNT);
         else guestFlower = clamp(guestFlower + FLOWER_WATER_AMOUNT);
     }
 
     /** Waters the shared tree (done together during a call). Also counts for the daily streak. */
     public synchronized void waterTree() {
-        long now = System.currentTimeMillis();
+        waterTree(System.currentTimeMillis());
+    }
+
+    public synchronized void waterTree(long now) {
         tick(now);
         health = clamp(health + WATER_AMOUNT);
 
@@ -116,7 +131,11 @@ public class TreeState {
 
     /** Days in a row the tree was watered (0 if a day was missed). */
     public synchronized int getStreak() {
-        long today = dayNumber(System.currentTimeMillis());
+        return getStreak(System.currentTimeMillis());
+    }
+
+    public synchronized int getStreak(long now) {
+        long today = dayNumber(now);
         return lastWaterDay >= today - 1 ? streak : 0;
     }
 
