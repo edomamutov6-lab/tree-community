@@ -289,6 +289,36 @@
     -fx-opacity: 1;
 }
 
+.c4-board {
+    -fx-background-color: #1565c0;
+    -fx-background-radius: 12;
+    -fx-padding: 8;
+}
+
+.memory-card {
+    -fx-background-color: #66bb6a;
+    -fx-background-radius: 10;
+    -fx-font-size: 26px;
+    -fx-padding: 0;
+    -fx-cursor: hand;
+}
+
+.memory-card:hover {
+    -fx-background-color: #4caf50;
+}
+
+.memory-card.face-up {
+    -fx-background-color: #fffde7;
+    -fx-border-color: #ffb300;
+    -fx-border-radius: 10;
+    -fx-border-width: 2;
+}
+
+.memory-card.matched {
+    -fx-background-color: #e8f5e9;
+    -fx-opacity: 0.75;
+}
+
 /* ---------- two watering buttons: own flower (pink) and shared tree (blue) ---------- */
 
 .water-button, .flower-button {
