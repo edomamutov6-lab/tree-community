@@ -11,19 +11,24 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * the guest joins with the host's IP, port and code. No internet is needed.
  *
  * Events: chat, watering, tree state (health + streak), call signals,
- * and tic-tac-toe moves/resets.
+ * tic-tac-toe moves/resets, rock-paper-scissors choices and moves of the other games
+ * (Connect Four, Dots and Boxes, Memory) as one generic "game" event.
  */
 public final class LanRoom implements AutoCloseable {
-    private static final String PROTOCOL = "TREE-6";
+    private static final String PROTOCOL = "TREE-7";
     private static final int TIMEOUT = 3500;
     private static final int TEXT_LIMIT = 500;
-    private static final int CHAT = 1, WATER = 2, STATE = 3, CALL = 4, MOVE = 5, RESET = 6, RPS = 7;
+    private static final int CHAT = 1, WATER = 2, STATE = 3, CALL = 4, MOVE = 5, RESET = 6, RPS = 7, GAME = 8;
     /** Call signals: ring the friend, pick up, refuse, hang up (or cancel). */
     public static final int CALL_REQUEST = 1, CALL_ACCEPT = 2, CALL_DECLINE = 3, CALL_END = 4;
     /** Rock-paper-scissors: 0 = new round, 1 = rock, 2 = paper, 3 = scissors. */
     /** What was watered: your own flower, or the shared tree. */
     public static final int WATER_FLOWER = 1, WATER_TREE = 2;
     public static final int RPS_NEW_ROUND = 0, ROCK = 1, PAPER = 2, SCISSORS = 3;
+    /** Games that use the generic game event. */
+    public static final int GAME_CONNECT_FOUR = 1, GAME_DOTS = 2, GAME_MEMORY = 3;
+    /** Game actions: a move (value = column / line / card), a new game (value = seed), or "please deal" (value unused). */
+    public static final int GAME_MOVE = 1, GAME_NEW = 2, GAME_SYNC = 3;
     private static final String DEFAULT_COLOR = "#7e57c2";
     private final String name;
     private final String color;
@@ -48,6 +53,8 @@ public final class LanRoom implements AutoCloseable {
         default void onReset(String name) {}
         /** Rock-paper-scissors: see RPS_NEW_ROUND, ROCK, PAPER, SCISSORS. */
         default void onRps(String name, int choice) {}
+        /** Connect Four, Dots and Boxes or Memory: game is GAME_*, action is GAME_MOVE / GAME_NEW / GAME_SYNC. */
+        default void onGame(String name, int game, int action, long value) {}
         default void onError(String message) {}
     }
 
@@ -148,6 +155,16 @@ public final class LanRoom implements AutoCloseable {
         requirePeer().send(RPS, out -> out.writeByte(choice));
     }
 
+    public void sendGame(int game, int action, long value) throws IOException {
+        if (game < GAME_CONNECT_FOUR || game > GAME_MEMORY) throw new IllegalArgumentException("Unknown game.");
+        if (action < GAME_MOVE || action > GAME_SYNC) throw new IllegalArgumentException("Unknown game action.");
+        requirePeer().send(GAME, out -> {
+            out.writeByte(game);
+            out.writeByte(action);
+            out.writeLong(value);
+        });
+    }
+
     private Peer requirePeer() throws IOException {
         Peer current = peer;
         if (closed.get() || current == null) throw new IOException("No participant is connected yet.");
@@ -240,6 +257,14 @@ public final class LanRoom implements AutoCloseable {
                             int choice = connection.in.readUnsignedByte();
                             if (choice > SCISSORS) throw new IOException("Invalid game choice.");
                             listener.onRps(connection.name, choice);
+                        }
+                        case GAME -> {
+                            int game = connection.in.readUnsignedByte();
+                            int action = connection.in.readUnsignedByte();
+                            long value = connection.in.readLong();
+                            if (game < GAME_CONNECT_FOUR || game > GAME_MEMORY || action < GAME_MOVE || action > GAME_SYNC)
+                                throw new IOException("Invalid game event.");
+                            listener.onGame(connection.name, game, action, value);
                         }
                         default -> throw new IOException("Unrecognized room event.");
                     }

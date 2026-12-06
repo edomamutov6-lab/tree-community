@@ -41,6 +41,14 @@ public class LanSmoke {
                 expect(a, "rps Guest 2");
                 host.sendRps(LanRoom.RPS_NEW_ROUND);
                 expect(b, "rps Edo 0");
+                guest.sendGame(LanRoom.GAME_MEMORY, LanRoom.GAME_SYNC, 0);
+                expect(a, "game Guest 3 3 0");
+                host.sendGame(LanRoom.GAME_MEMORY, LanRoom.GAME_NEW, 123456789012L);
+                expect(b, "game Edo 3 2 123456789012");
+                host.sendGame(LanRoom.GAME_CONNECT_FOUR, LanRoom.GAME_MOVE, 3);
+                expect(b, "game Edo 1 1 3");
+                guest.sendGame(LanRoom.GAME_DOTS, LanRoom.GAME_MOVE, 17);
+                expect(a, "game Guest 2 1 17");
             }
             expect(a, "left Guest");
             try (LanRoom again = LanRoom.join("127.0.0.1", host.port(), "Guest", "#42a5f5", host.code(), capture(b))) {
@@ -49,7 +57,7 @@ public class LanSmoke {
                 expect(a, "Guest: I'm back");
             }
         }
-        System.out.println("PASS: wrong code, room limit, chat, watering, tree state, call signals, both games, flower colors, fixed room code, leave and rejoin.");
+        System.out.println("PASS: wrong code, room limit, chat, watering, tree state, call signals, all five games, flower colors, fixed room code, leave and rejoin.");
     }
     private static void rejects(LanRoom host, String code, String message) throws Exception {
         try (LanRoom ignored = LanRoom.join("127.0.0.1", host.port(), "Test", "#ffffff", code, capture(new LinkedBlockingQueue<>()))) {
@@ -69,6 +77,7 @@ public class LanSmoke {
             public void onMove(String name, int cell) { q.add("move " + name + " " + cell); }
             public void onReset(String name) { q.add("reset " + name); }
             public void onRps(String name, int choice) { q.add("rps " + name + " " + choice); }
+            public void onGame(String name, int game, int action, long value) { q.add("game " + name + " " + game + " " + action + " " + value); }
         };
     }
     private static void expect(LinkedBlockingQueue<String> q, String expected) throws InterruptedException {
