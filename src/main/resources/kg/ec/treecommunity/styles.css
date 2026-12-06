@@ -1,0 +1,355 @@
+/* Tree Community look: soft garden greens, white cards, rounded buttons */
+
+.root {
+    -fx-font-family: "Segoe UI", "Helvetica", "System";
+    -fx-font-size: 13px;
+    -fx-background-color: linear-gradient(to bottom, #eef8e8, #cfe9c4);
+}
+
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 16;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 14, 0, 0, 3);
+}
+
+.title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e6b34;
+}
+
+.subtitle {
+    -fx-text-fill: #4d6b50;
+}
+
+.section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e6b34;
+}
+
+.status-label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e6b34;
+}
+
+.health-label {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #33402f;
+}
+
+.growth-label {
+    -fx-text-fill: #6b5a3a;
+}
+
+/* ---------- buttons ---------- */
+
+.button {
+    -fx-background-color: #4caf50;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-padding: 8 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #43a047;
+}
+
+.button:pressed {
+    -fx-background-color: #388e3c;
+}
+
+.button:disabled {
+    -fx-opacity: 0.55;
+}
+
+.water-button {
+    -fx-background-color: #2196f3;
+    -fx-font-size: 16px;
+    -fx-padding: 10 14;
+}
+
+.water-button:hover {
+    -fx-background-color: #1e88e5;
+}
+
+.call-button {
+    -fx-background-color: #7e57c2;
+}
+
+.call-button:hover {
+    -fx-background-color: #6d48b5;
+}
+
+.call-button.in-call {
+    -fx-background-color: #e53935;
+}
+
+.cell {
+    -fx-background-color: #f1f8e9;
+    -fx-text-fill: #2e6b34;
+    -fx-font-size: 26px;
+    -fx-background-radius: 10;
+    -fx-border-color: #c5e1a5;
+    -fx-border-radius: 10;
+    -fx-padding: 0;
+}
+
+.cell:hover {
+    -fx-background-color: #dcedc8;
+}
+
+/* ---------- inputs & lists ---------- */
+
+.text-field {
+    -fx-background-radius: 8;
+    -fx-padding: 8;
+}
+
+.list-view {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+
+.progress-bar {
+    -fx-accent: #4caf50;
+}
+
+.progress-bar > .track {
+    -fx-background-radius: 8;
+}
+
+.progress-bar > .bar {
+    -fx-background-radius: 8;
+    -fx-background-insets: 1;
+}
+
+/* blue pop-up line shown when the friend waters */
+.banner {
+    -fx-background-color: #2196f3;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 10;
+}
+
+/* ---------- tabs (Chat / Call / Game / Activity) ---------- */
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #e8f5e9;
+    -fx-background-radius: 10 10 0 0;
+    -fx-padding: 5 14;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #2e6b34;
+    -fx-font-weight: bold;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #4caf50;
+}
+
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: white;
+}
+
+.tab-pane .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.tab-pane > .tab-content-area {
+    -fx-background-color: transparent;
+}
+
+/* ---------- chat ---------- */
+
+.chat-scroll, .chat-scroll > .viewport {
+    -fx-background-color: #f7fbf5;
+    -fx-background-radius: 10;
+}
+
+.bubble-me {
+    -fx-background-color: #2196f3;
+    -fx-text-fill: white;
+    -fx-padding: 8 12;
+    -fx-background-radius: 14 14 4 14;
+}
+
+.bubble-friend {
+    -fx-background-color: #e8eaed;
+    -fx-text-fill: #222222;
+    -fx-padding: 8 12;
+    -fx-background-radius: 14 14 14 4;
+}
+
+.bubble-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: #7a8a7c;
+}
+
+.chat-hint {
+    -fx-text-fill: #7a8a7c;
+}
+
+/* ---------- call ---------- */
+
+.avatar {
+    -fx-background-color: #7e57c2;
+    -fx-background-radius: 60;
+    -fx-text-fill: white;
+    -fx-font-size: 48px;
+    -fx-font-weight: bold;
+}
+
+.avatar.ringing {
+    -fx-background-color: #43a047;
+}
+
+.call-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #33402f;
+}
+
+.call-status {
+    -fx-font-size: 14px;
+    -fx-text-fill: #4d6b50;
+}
+
+.accept-button {
+    -fx-background-color: #43a047;
+}
+
+.accept-button:hover {
+    -fx-background-color: #388e3c;
+}
+
+.hangup-button {
+    -fx-background-color: #e53935;
+}
+
+.hangup-button:hover {
+    -fx-background-color: #d32f2f;
+}
+
+.mute-button {
+    -fx-background-color: #78909c;
+}
+
+.mute-button:hover {
+    -fx-background-color: #607d8b;
+}
+
+.mute-button.muted {
+    -fx-background-color: #f57c00;
+}
+
+.call-note {
+    -fx-font-size: 11px;
+    -fx-text-fill: #8a6d3b;
+}
+
+/* ---------- game menu ---------- */
+
+.game-choice {
+    -fx-background-color: #e8f5e9;
+    -fx-text-fill: #2e6b34;
+    -fx-font-weight: bold;
+    -fx-background-radius: 20;
+    -fx-padding: 6 14;
+    -fx-cursor: hand;
+}
+
+.game-choice:selected {
+    -fx-background-color: #2e7d32;
+    -fx-text-fill: white;
+}
+
+.rps-button {
+    -fx-background-color: #ffb300;
+    -fx-font-size: 15px;
+}
+
+.rps-button:hover {
+    -fx-background-color: #ffa000;
+}
+
+.rps-button.chosen {
+    -fx-background-color: #2196f3;
+    -fx-opacity: 1;
+}
+
+/* ---------- two watering buttons: own flower (pink) and shared tree (blue) ---------- */
+
+.water-button, .flower-button {
+    -fx-font-size: 14px;
+    -fx-padding: 10 8;
+}
+
+.flower-button {
+    -fx-background-color: #ec407a;
+}
+
+.flower-button:hover {
+    -fx-background-color: #d81b60;
+}
+
+/* ---------- sign-in, profile and recent friends ---------- */
+
+.swatch {
+    -fx-background-radius: 18;
+    -fx-border-radius: 18;
+    -fx-border-width: 3;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+}
+
+.swatch:selected {
+    -fx-border-color: #33402f;
+}
+
+.form-error {
+    -fx-text-fill: #c62828;
+}
+
+.small-button {
+    -fx-font-size: 12px;
+    -fx-padding: 5 10;
+}
+
+.remove-button {
+    -fx-background-color: #eceff1;
+    -fx-text-fill: #546e7a;
+}
+
+.remove-button:hover {
+    -fx-background-color: #ffcdd2;
+    -fx-text-fill: #c62828;
+}
+
+.friend-row {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 8 10;
+    -fx-border-color: #e0eadc;
+    -fx-border-radius: 10;
+}
+
+.friend-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: #33402f;
+}
+
+.hyperlink {
+    -fx-text-fill: #2e7d32;
+}
