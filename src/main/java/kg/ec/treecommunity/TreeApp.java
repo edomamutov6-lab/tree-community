@@ -32,6 +32,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import kg.ec.treecommunity.game.RockPaperScissors;
 import kg.ec.treecommunity.game.TicTacToe;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.Contacts;
@@ -1510,12 +1511,7 @@ public final class TreeApp extends Application {
     }
 
     private static String rpsName(int choice) {
-        return switch (choice) {
-            case LanRoom.ROCK -> "Rock";
-            case LanRoom.PAPER -> "Paper";
-            case LanRoom.SCISSORS -> "Scissors";
-            default -> "?";
-        };
+        return RockPaperScissors.name(choice);
     }
 
     private void pickRps(int choice) {
@@ -1527,10 +1523,10 @@ public final class TreeApp extends Application {
     }
 
     private void resolveRps() {
-        int result = (myRps - friendRps + 3) % 3; // 0 = draw, 1 = I win, 2 = friend wins
+        int result = RockPaperScissors.outcome(myRps, friendRps); // 0 = draw, 1 = I win, -1 = friend wins
         String outcome;
         if (result == 0) { rpsDraws++; outcome = "Draw!"; }
-        else if (result == 1) { rpsWins++; outcome = "You win!"; }
+        else if (result > 0) { rpsWins++; outcome = "You win!"; }
         else { rpsLosses++; outcome = friendName + " wins!"; }
         rpsDone = true;
         rpsStatus.setText("You: " + rpsName(myRps) + "   vs   " + friendName + ": " + rpsName(friendRps) + "\n" + outcome);
