@@ -7,22 +7,23 @@
 
 <!-- The main window: one tab per form. Each tab is its own FXML file with its own controller. -->
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="kg.ec.garden.controller.MainController" prefWidth="820" prefHeight="600">
+            fx:controller="kg.ec.garden.controller.MainController" prefWidth="900" prefHeight="680" stylesheets="@garden.css">
     <top>
-        <Label text="Garden Registry" style="-fx-font-size: 20px; -fx-font-weight: bold;">
+        <Label text="Garden Registry" styleClass="app-title">
             <BorderPane.margin><Insets top="10" left="12" bottom="6"/></BorderPane.margin>
         </Label>
     </top>
     <center>
         <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
-            <Tab text="Members"><fx:include fx:id="members" source="members.fxml"/></Tab>
+            <Tab fx:id="dashboardTab" text="Dashboard"><fx:include fx:id="dashboard" source="dashboard.fxml"/></Tab>
+            <Tab fx:id="membersTab" text="Members"><fx:include fx:id="members" source="members.fxml"/></Tab>
             <Tab fx:id="treesTab" text="Trees"><fx:include fx:id="trees" source="trees.fxml"/></Tab>
             <Tab fx:id="wateringsTab" text="Waterings"><fx:include fx:id="waterings" source="waterings.fxml"/></Tab>
             <Tab fx:id="searchTab" text="Search"><fx:include fx:id="search" source="search.fxml"/></Tab>
         </TabPane>
     </center>
     <bottom>
-        <Label fx:id="connection" style="-fx-text-fill: gray;">
+        <Label fx:id="connection" styleClass="hint">
             <BorderPane.margin><Insets top="4" left="12" bottom="6"/></BorderPane.margin>
         </Label>
     </bottom>

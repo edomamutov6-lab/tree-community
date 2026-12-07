@@ -1,0 +1,55 @@
+/* Garden Registry - a few calm colors on top of the standard JavaFX look (Modena). */
+.root {
+    -fx-font-size: 13px;
+    -fx-base: #eef3ec;
+    -fx-accent: #43a047;
+    -fx-focus-color: #43a047;
+    -fx-background-color: #f6f9f4;
+}
+
+.app-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32;
+}
+
+.section-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #33691e;
+}
+
+.hint {
+    -fx-text-fill: #78909c;
+}
+
+.button:default {
+    -fx-base: #43a047;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+}
+
+/* dashboard cards */
+.stat-card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #c8e6c9;
+    -fx-border-radius: 8;
+    -fx-padding: 10 16;
+    -fx-alignment: center;
+}
+
+.stat-number {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2e7d32;
+}
+
+.stat-label {
+    -fx-text-fill: #607d8b;
+}
+
+.chart-bar {
+    -fx-bar-fill: #66bb6a;
+}
