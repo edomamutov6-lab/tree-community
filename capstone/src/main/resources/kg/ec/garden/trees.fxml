@@ -9,13 +9,14 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Form 2: plant (add) a tree; list of all trees. -->
+<!-- Form 2: plant (add) or edit a tree; list of all trees. Click a row to edit it. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.TreesController" spacing="10">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Plant a tree" style="-fx-font-weight: bold;"/>
+    <Label fx:id="formTitle" text="Plant a tree" styleClass="section-title"/>
     <GridPane hgap="8" vgap="8">
         <Label text="Species" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <TextField fx:id="speciesField" promptText="e.g. Apple" prefColumnCount="25" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
@@ -25,10 +26,14 @@
         <DatePicker fx:id="plantedPicker" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         <Label text="Planted by" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <ComboBox fx:id="memberBox" promptText="choose a member" prefWidth="300" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-        <Button text="Add tree" onAction="#onAdd" defaultButton="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="4" GridPane.columnIndex="1">
+            <Button fx:id="addButton" text="Add tree" onAction="#onAdd" defaultButton="true"/>
+            <Button fx:id="saveButton" text="Save changes" onAction="#onSave" disable="true"/>
+            <Button text="Clear" onAction="#onClear"/>
+        </HBox>
     </GridPane>
     <Label fx:id="status" wrapText="true"/>
-    <Label text="All trees" style="-fx-font-weight: bold;"/>
+    <Label text="All trees" styleClass="section-title"/>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="No trees yet."/></placeholder>
         <columns>

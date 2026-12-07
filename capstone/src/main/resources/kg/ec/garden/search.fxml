@@ -10,17 +10,18 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Form 4: search and filter trees; waterings of the selected tree. -->
+<!-- Form 4: search and filter trees; waterings of the selected tree; export the results to CSV. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.SearchController" spacing="10">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Find trees" style="-fx-font-weight: bold;"/>
+    <Label text="Find trees" styleClass="section-title"/>
     <HBox spacing="8">
         <TextField fx:id="searchField" promptText="species or location" prefColumnCount="20" onAction="#onSearch"/>
         <Label text="planted by" style="-fx-padding: 4 0 0 0;"/>
         <ComboBox fx:id="memberBox" prefWidth="220"/>
         <Button text="Search" onAction="#onSearch" defaultButton="true"/>
         <Button text="Clear" onAction="#onClear"/>
+        <Button text="Export CSV..." onAction="#onExport"/>
     </HBox>
     <Label fx:id="status" wrapText="true"/>
     <TableView fx:id="results" VBox.vgrow="ALWAYS">
@@ -33,7 +34,7 @@
             <TableColumn text="Planted by" prefWidth="160"><cellValueFactory><PropertyValueFactory property="memberName"/></cellValueFactory></TableColumn>
         </columns>
     </TableView>
-    <Label fx:id="details" style="-fx-font-weight: bold;"/>
+    <Label fx:id="details" styleClass="section-title"/>
     <TableView fx:id="history" prefHeight="150">
         <placeholder><Label text="No waterings for this tree."/></placeholder>
         <columns>
