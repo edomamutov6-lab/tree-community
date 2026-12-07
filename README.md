@@ -1,12 +1,17 @@
 # Tree Community
 
-Версия 0.7. Пакеты Java: `kg.ec.treecommunity`. Один Maven-модуль, без отдельного сервера, интернет не нужен.
+Версия 0.8. Пакеты Java: `kg.ec.treecommunity`. Один Maven-модуль: JavaFX (интерфейс) + PostgreSQL через JDBC (хранение данных). Интернет не нужен.
+
+Capstone Project по курсу «Programming Java»: графический интерфейс на JavaFX, данные в PostgreSQL через JDBC, несколько слоёв (UI → бизнес-логика → DAO → база), обработка событий и проверка ввода, тесты.
 
 ## Что умеет
-- **Профиль**: при первом запуске создай профиль — имя, пароль и цвет своего цветка (6 цветов). Пароль хранится только в виде хеша (PBKDF2). На одном компьютере может быть несколько профилей. Цвет можно поменять кнопкой **Change color**.
+- **Профиль**: при первом запуске создай профиль — имя, пароль и цвет своего цветка (6 цветов). Пароль хранится в базе только в виде хеша (PBKDF2). На одном компьютере может быть несколько профилей. Цвет можно поменять кнопкой **Change color**.
 - **Постоянный код комнаты**: у каждого профиля свой 4-значный код, он не меняется — друзья заходят повторно в один клик.
 - **Recent friends**: справа список друзей (до 8), с кем ты играл: имя, IP, порт, когда виделись. **Join** — зайти в один клик; **Fill in** — если код друга ещё неизвестен (он заходил к тебе), подставит адрес, останется ввести код; **Remove** — убрать из списка.
-- **Свой сад у каждого профиля**: сохранение в `~/.tree-community/garden-<имя>.properties`.
+- **Всё хранится в PostgreSQL**: профили, Recent friends, сад (дерево и цветы), история чата и результаты игр. Старые файлы из версии 0.7 (`~/.tree-community/*.properties`) при первом запуске сами переносятся в базу.
+- **История чата**: когда снова встречаешь того же друга, видны последние 50 сообщений. Ссылка **Clear chat history** удаляет переписку с ним.
+- **My results**: внизу вкладки Game — победы / поражения / ничьи по каждой игре (считает PostgreSQL через `GROUP BY`).
+- **Проверка ввода**: каждое поле объясняет ошибку словами — имя (1–30 символов, только буквы, цифры, пробел, `. _ -`), пароль (4–100 символов, без пробелов по краям), IP, порт, 4-значный код, длина сообщения (до 500 символов, счётчик показывается сразу), настройки базы.
 - **Общее дерево**: полив добавляет +15% здоровья, без воды дерево вянет (2% в минуту). Хост сохраняет дерево, поэтому оно вянет даже когда приложение закрыто.
 - **Анимация полива**: капли падают на дерево, всплывает «+15».
 - **Перерывы между поливами**: `FLOWER_COOLDOWN_SECONDS` и `TREE_COOLDOWN_SECONDS` в `TreeApp.java`.
@@ -24,11 +29,36 @@
   - **Memory** (найди пару) — 16 карточек, открываете по две; нашёл пару — ходишь ещё раз. Карты тасуются одинаково на обоих компьютерах.
 - Комната защищена 4-значным кодом, в комнате максимум два человека.
 
+## PostgreSQL: установка на Windows (один раз)
+1. Скачай установщик PostgreSQL 16 или 17 для Windows: https://www.postgresql.org/download/windows/ → «Download the installer» (EDB).
+2. Запусти его и нажимай **Next**. Оставь компоненты по умолчанию (PostgreSQL Server, pgAdmin 4, Command Line Tools).
+3. На шаге **Password** придумай пароль для пользователя `postgres` и **запиши его** — он понадобится приложению.
+4. Порт оставь **5432**. Stack Builder в конце можно не запускать.
+5. Создай базу данных. Проще всего через **pgAdmin 4** (появится в меню «Пуск»): Servers → PostgreSQL → правой кнопкой **Databases → Create → Database…** → имя `tree_community` → **Save**.
+   Или в командной строке (`cmd`):
+   ```
+   "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE tree_community;"
+   ```
+6. Укажи пароль для приложения: в папке проекта скопируй `db.properties.example` в `db.properties` и впиши свой пароль в строку `db.password=`. Файл `db.properties` не попадает на GitHub (он в `.gitignore`).
+   Можно и не делать этого: если приложение не сможет подключиться, оно само покажет окно **Database connection** — введи пароль там, нажми **Connect**, и настройки сохранятся в `%USERPROFILE%\.tree-community\db.properties`.
+
+Таблицы создавать вручную не нужно: при каждом запуске приложение выполняет `src/main/resources/db/schema.sql` (все команды с `IF NOT EXISTS`, данные не удаляются). Посмотреть данные можно в pgAdmin: tree_community → Schemas → public → Tables → правой кнопкой → **View/Edit Data**.
+
+Если что-то не так, окно Database connection пишет причину:
+- «PostgreSQL is not reachable» — служба не запущена (Пуск → «Службы» → `postgresql-x64-16` → Запустить) или неверный хост/порт;
+- «rejected the user name or password» — неверный пароль в `db.properties`;
+- «The database does not exist yet» — не выполнен шаг 5.
+
 ## Запуск в VS Code
 1. File → Open Folder → папка, где лежит `pom.xml`.
-2. Нужны JDK 21 и Maven 3.9: проверь `java -version` и `mvn -version`.
-3. Проверка: `mvn clean verify` (запускает все тесты: дерево, увядание, серия дней, правила всех игр, сеть).
-4. Запуск: `mvn javafx:run`.
+2. Нужны JDK 21, Maven 3.9 и PostgreSQL (см. выше): проверь `java -version` и `mvn -version`.
+3. Для тестов с базой создай ещё одну базу `tree_community_test` (так же, как в шаге 5). Тесты очищают её перед каждым запуском — **не** указывай для тестов свою рабочую базу.
+4. Проверка: `mvn clean verify` — 79 тестов: профили, друзья, сад, чат, результаты игр и ошибки подключения на настоящем PostgreSQL, сквозной тест двух друзей через все слои и сеть, правила всех игр, увядание и серия дней. Если пароль у `postgres` не `postgres`, запускай так:
+   ```
+   mvn clean verify -Dtest.db.password=ТВОЙ_ПАРОЛЬ
+   ```
+   Без PostgreSQL тесты с базой пропускаются (Skipped), остальные всё равно выполняются.
+5. Запуск: `mvn javafx:run`.
 
 ## Готовая программа (один файл)
 `mvn clean package` собирает `target/tree-community-app.jar` — один файл, внутри уже есть JavaFX.
@@ -36,13 +66,14 @@
 ```
 java -jar tree-community-app.jar
 ```
-Нужна только Java 21. Чтобы сделать установщик для Windows без отдельной Java, после `mvn clean package` выполни (нужен JDK 21 с `jpackage`):
+Нужны Java 21 и PostgreSQL с базой `tree_community` (пароль введёшь в окне Database connection при первом запуске). Чтобы сделать установщик для Windows без отдельной Java, после `mvn clean package` выполни (нужен JDK 21 с `jpackage`):
 ```
-jpackage --type exe --name "Tree Community" --app-version 0.7.0 --input target --main-jar tree-community-app.jar --main-class kg.ec.treecommunity.Launcher --win-shortcut --win-menu
+jpackage --type exe --name "Tree Community" --app-version 0.8.0 --input target --main-jar tree-community-app.jar --main-class kg.ec.treecommunity.Launcher --win-shortcut --win-menu
 ```
 Установщик появится в текущей папке. Для `--type exe` нужен WiX Toolset; без него используй `--type app-image` — получится папка с `Tree Community.exe`.
 
 ## Проверка одному на одном компьютере
+Оба окна работают с одной базой `tree_community`, у каждого профиля свои данные.
 1. Терминал 1: `mvn javafx:run`. Создай профиль, например **Edo**, и нажми **Host my garden**. Вверху появится **Code** из 4 цифр.
 2. Терминал 2 (кнопка **+** в панели терминала): `mvn javafx:run`. Создай второй профиль, например **Friend**, введи IP `127.0.0.1`, порт `4545`, код из первого окна → **Join friend's garden**.
 3. В следующий раз Edo будет в списке **Recent friends** у Friend — заходи кнопкой **Join**.
@@ -51,14 +82,43 @@ jpackage --type exe --name "Tree Community" --app-version 0.7.0 --input target -
 ## На двух ноутбуках
 Подключи оба к одной частной Wi-Fi сети. На втором введи IPv4 первого (видно вверху окна хоста или через `ipconfig`). Если Windows Firewall спросит про Java — разреши только для частной сети. Порты: TCP 4545 (комната) и UDP 5556 (голос).
 
+## Слои приложения
+```
+UI (JavaFX)          TreeApp.java, ui/*View.java        экраны, кнопки, события, сообщения об ошибках
+   ↓
+Бизнес-логика        model/*.java                        правила: проверка ввода, хеш пароля, увядание, 8 друзей
+   ↓
+Доступ к данным      db/*Dao.java                        только SQL: PreparedStatement, транзакции
+   ↓
+PostgreSQL           db/schema.sql                       5 таблиц с PRIMARY/FOREIGN KEY, UNIQUE, CHECK
+```
+Интерфейс не пишет SQL, DAO не знает про окна. Ошибки базы превращаются в `DataAccessException` с понятным текстом, который показывается пользователю.
+
+## Таблицы базы
+| Таблица | Что хранит |
+|---------|------------|
+| `profiles` | имя, соль и хеш пароля, цвет цветка, код комнаты |
+| `contacts` | Recent friends профиля (до 8): имя, IP, порт, код, когда виделись |
+| `gardens` | сад хоста: здоровье дерева, два цветка, серия дней, время последнего пересчёта |
+| `chat_messages` | история чата: с кем, автор, текст, время |
+| `game_results` | результат каждой законченной игры: игра, соперник, W / L / D |
+
+Связи: все таблицы ссылаются на `profiles(id)` с `ON DELETE CASCADE`.
+
 ## Структура кода
 | Файл | Что делает |
 |------|------------|
-| `TreeApp.java` | Все экраны: вход, сад и вкладки Chat / Call / Game / Activity |
+| `TreeApp.java` | Все экраны: подключение к базе, вход, сад и вкладки Chat / Call / Game / Activity |
+| `db/DbConfig.java`, `db/Database.java` | Настройки подключения (`db.properties`), JDBC-соединение, создание таблиц, понятные ошибки |
+| `db/ProfileDao.java`, `ContactDao`, `GardenDao`, `ChatDao`, `GameResultDao` | SQL для каждой таблицы |
+| `model/ChatHistory.java`, `model/GameStats.java` | История чата и статистика игр |
+| `model/ConnectionInput.java` | Проверка IP, порта и кода комнаты |
+| `model/LegacyImport.java` | Разовый перенос старых файлов 0.7 в базу |
+| `ui/DatabaseSetupView.java` | Окно «Database connection» |
 | `lan/LanRoom.java` | Комната по LAN: код, чат, полив, состояние дерева, сигналы звонка (вызов/ответ/отказ/конец), ходы всех игр |
-| `model/Profiles.java` | Профили: имя, хеш пароля, цвет цветка, код комнаты |
+| `model/Profiles.java` | Профили: проверка имени и пароля, хеш пароля, цвет цветка, код комнаты |
 | `model/Contacts.java` | Recent friends: последние 8 друзей |
-| `model/TreeState.java` | Здоровье дерева и двух цветов, увядание, серия дней, сохранение |
+| `model/TreeState.java` | Здоровье дерева и двух цветов, увядание, серия дней, сохранение в базу |
 | `game/TicTacToe.java` | Правила крестиков-ноликов |
 | `game/RockPaperScissors.java` | Кто победил в камень-ножницы-бумага |
 | `game/ConnectFour.java`, `game/DotsAndBoxes.java`, `game/MemoryPairs.java` | Правила трёх новых игр (без интерфейса, покрыты тестами) |
