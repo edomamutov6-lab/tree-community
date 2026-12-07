@@ -1,5 +1,6 @@
 package kg.ec.garden.controller;
 
+import java.io.File;
 import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -8,12 +9,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
 import kg.ec.garden.service.GardenService;
 
-/** Search tab: find trees by species or location and by who planted them; see a tree's waterings. */
+/** Search tab: find trees by species or location and by who planted them; see a tree's waterings; export to CSV. */
 public class SearchController {
 
     @FXML private TextField searchField;
@@ -74,6 +76,26 @@ public class SearchController {
         searchField.clear();
         memberBox.setValue(null);
         onSearch();
+    }
+
+    /** Saves the trees in the result table to a CSV file the user picks. */
+    @FXML private void onExport() {
+        try {
+            if (results.getItems().isEmpty()) {
+                Messages.problem(status, "Nothing to export: search for some trees first.");
+                return;
+            }
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Export trees");
+            chooser.setInitialFileName("trees.csv");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV file", "*.csv"));
+            File file = chooser.showSaveDialog(results.getScene().getWindow());
+            if (file == null) return; // the user pressed Cancel
+            service.exportCsv(results.getItems(), file.toPath());
+            Messages.ok(status, results.getItems().size() + " tree(s) exported to " + file.getName() + ".");
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
     }
 
     /** Shows the waterings of the selected tree. */
