@@ -16,4 +16,7 @@ public interface GameContext {
 
     /** Adds a line to the Activity tab. */
     void log(String text);
+
+    /** A game has just ended. winner: 'X' or 'O', or 'D' for a draw. The app saves the result. */
+    void gameOver(String game, char winner);
 }
