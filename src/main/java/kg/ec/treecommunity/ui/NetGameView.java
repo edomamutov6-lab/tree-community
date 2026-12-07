@@ -16,6 +16,8 @@ public abstract class NetGameView {
 
     protected final GameContext ctx;
     protected Label status;
+    /** Result shown last time; when it changes from 0 (playing) to a winner, the game has just ended. */
+    private char shownResult;
 
     protected NetGameView(GameContext ctx) {
         this.ctx = ctx;
@@ -80,6 +82,8 @@ public abstract class NetGameView {
 
     /** Common status text for turn-based games. result: 'X' / 'O' winner, 'D' draw, 0 still playing. */
     protected String turnStatus(char result, char turn, String score) {
+        if (result != 0 && shownResult == 0 && ctx.connected()) ctx.gameOver(title(), result); // saved once per game
+        shownResult = result;
         String suffix = score == null ? "" : "   " + score;
         if (result == 'D') return "Draw!" + suffix;
         if (result == ctx.mySymbol()) return "You win!" + suffix;
