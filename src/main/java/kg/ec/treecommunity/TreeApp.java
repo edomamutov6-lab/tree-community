@@ -54,6 +54,7 @@ import kg.ec.treecommunity.ui.MemoryView;
 import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.ChatHistory;
+import kg.ec.treecommunity.model.ConnectionInput;
 import kg.ec.treecommunity.model.Contacts;
 import kg.ec.treecommunity.model.GameStats;
 import kg.ec.treecommunity.model.LegacyImport;
@@ -557,16 +558,16 @@ public final class TreeApp extends Application {
 
     private void connect(boolean asHost, Label status, Button host, Button join) {
         final Profiles.Profile profile = me;
-        final String target = addressField.getText().strip();
-        final String entered = codeField.getText().strip();
-        final int selectedPort;
+        final ConnectionInput input;
         try {
-            selectedPort = Integer.parseInt(portField.getText().strip());
-            if (selectedPort < 1 || selectedPort > 65535) throw new NumberFormatException();
-        } catch (NumberFormatException e) {
-            status.setText("Enter a port from 1 to 65535.");
+            input = ConnectionInput.parse(addressField.getText(), portField.getText(), codeField.getText(), !asHost);
+        } catch (IllegalArgumentException e) {
+            status.setText(e.getMessage()); // says which field is wrong
             return;
         }
+        final String target = input.host();
+        final String entered = input.code();
+        final int selectedPort = input.port();
         final int id = ++session;
         status.setText(asHost ? "Starting your garden..." : "Connecting to " + target + "...");
         host.setDisable(true);
