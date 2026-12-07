@@ -63,6 +63,20 @@ class GardenServiceTest {
         assertMessage("Select a tree", () -> service.deleteTree(null));
     }
 
+    @Test void editNeedsASelectionAndValidInput() {
+        assertMessage("Select a member", () -> service.updateMember(null, "Edo", "edo@mail.kg"));
+        assertMessage("name@example.com", () -> service.updateMember(edo, "Edo", "not-an-email"));
+        assertMessage("Name is required", () -> service.updateMember(edo, "", "edo@mail.kg"));
+        assertMessage("Select a tree", () -> service.updateTree(null, "Apple", "Yard", LocalDate.now(), edo));
+        assertMessage("in the future", () -> service.updateTree(apple, "Apple", "Yard", LocalDate.now().plusDays(2), edo));
+    }
+
+    @Test void csvValuesAreQuotedOnlyWhenNeeded() {
+        assertEquals("Apple", GardenService.csv("Apple"));
+        assertEquals("\"Yard, north\"", GardenService.csv("Yard, north"));
+        assertEquals("\"the \"\"big\"\" one\"", GardenService.csv("the \"big\" one"));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
