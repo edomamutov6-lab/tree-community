@@ -41,6 +41,7 @@ import kg.ec.treecommunity.db.ContactDao;
 import kg.ec.treecommunity.db.DataAccessException;
 import kg.ec.treecommunity.db.Database;
 import kg.ec.treecommunity.db.DbConfig;
+import kg.ec.treecommunity.db.GameResultDao;
 import kg.ec.treecommunity.db.GardenDao;
 import kg.ec.treecommunity.db.ProfileDao;
 import kg.ec.treecommunity.game.RockPaperScissors;
@@ -54,6 +55,7 @@ import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.ChatHistory;
 import kg.ec.treecommunity.model.Contacts;
+import kg.ec.treecommunity.model.GameStats;
 import kg.ec.treecommunity.model.LegacyImport;
 import kg.ec.treecommunity.model.Profiles;
 import kg.ec.treecommunity.model.TreeState;
@@ -105,6 +107,7 @@ public final class TreeApp extends Application {
         public String friendName() { return friendName; }
         public void send(int id, int action, long value) { sendToFriend(r -> r.sendGame(id, action, value)); }
         public void log(String text) { addLog(text); }
+        public void gameOver(String title, char winner) { recordGame(title, GameStats.fromWinner(winner, mySymbol)); }
     };
     private final List<NetGameView> moreGames = List.of(
             new ConnectFourView(gameContext), new DotsAndBoxesView(gameContext), new MemoryView(gameContext));
@@ -139,6 +142,8 @@ public final class TreeApp extends Application {
     private GardenDao gardenDao;
     private ChatDao chatDao;
     private ChatHistory chat;
+    private GameResultDao gameResultDao;
+    private GameStats stats;
     private Profiles profiles;
     private Profiles.Profile me;
     private Contacts contacts;
@@ -194,6 +199,8 @@ public final class TreeApp extends Application {
     private Label rpsScore;
     private final Button[] rpsButtons = new Button[3];
     private Button rpsAgain;
+    private char tttShownResult;      // to save each tic-tac-toe result once
+    private Label statsLabel;         // "My results" from the database
 
     // activity tab
     private ListView<String> log;
@@ -246,6 +253,7 @@ public final class TreeApp extends Application {
                     contactDao = contactsDao;
                     gardenDao = gardensDao;
                     chatDao = new ChatDao(db);
+                    gameResultDao = new GameResultDao(db);
                     profiles = new Profiles(profileDao);
                     boolean none = profiles.names().isEmpty();
                     showSignIn(imported > 0 ? imported + " old profile(s) were moved into the database." : null, none);
@@ -407,6 +415,7 @@ public final class TreeApp extends Application {
         me = p;
         contacts = new Contacts(contactDao, p.id());
         chat = new ChatHistory(chatDao, p.id());
+        stats = new GameStats(gameResultDao, p.id());
         stage.setTitle(windowTitle());
         showStartScreen("Host your garden, or join a friend on the same Wi-Fi.");
     }
@@ -839,7 +848,14 @@ public final class TreeApp extends Application {
         ((ToggleButton) menu.getChildren().get(0)).setSelected(true);
         for (int k = 1; k < games.getChildren().size(); k++) show(games.getChildren().get(k), false);
 
-        VBox pane = new VBox(16, menu, games);
+        Label statsTitle = new Label("My results (saved in the database)");
+        statsTitle.getStyleClass().add("section-title");
+        statsLabel = new Label();
+        statsLabel.getStyleClass().add("chat-hint");
+        statsLabel.setWrapText(true);
+        updateStats();
+
+        VBox pane = new VBox(16, menu, games, new Separator(), statsTitle, statsLabel);
         pane.setPadding(new Insets(14, 10, 10, 10));
         ScrollPane scroll = new ScrollPane(pane);
         scroll.setFitToWidth(true);
@@ -1701,6 +1717,8 @@ public final class TreeApp extends Application {
             cells[i].setText(String.valueOf(game.cell(i)));
         }
         char r = game.result();
+        if (r != 0 && tttShownResult == 0 && isConnected()) recordGame("Tic-tac-toe", GameStats.fromWinner(r, mySymbol));
+        tttShownResult = r;
         if (r == 'D') gameStatus.setText("Draw!");
         else if (r == mySymbol) gameStatus.setText("You win!");
         else if (r != 0) gameStatus.setText(friendName + " wins!");
@@ -1727,6 +1745,8 @@ public final class TreeApp extends Application {
         if (result == 0) { rpsDraws++; outcome = "Draw!"; }
         else if (result > 0) { rpsWins++; outcome = "You win!"; }
         else { rpsLosses++; outcome = friendName + " wins!"; }
+        recordGame("Rock Paper Scissors",
+                result == 0 ? GameStats.Result.DRAW : result > 0 ? GameStats.Result.WIN : GameStats.Result.LOSS);
         rpsDone = true;
         rpsStatus.setText("You: " + rpsName(myRps) + "   vs   " + friendName + ": " + rpsName(friendRps) + "\n" + outcome);
         refreshRps();
@@ -1757,6 +1777,25 @@ public final class TreeApp extends Application {
         else if (myRps == 0 && friendRps == 0) rpsStatus.setText("Choose rock, paper or scissors");
         else if (myRps != 0) rpsStatus.setText("You chose " + rpsName(myRps) + ". Waiting for " + friendName + "...");
         else rpsStatus.setText(friendName + " has chosen. Your move!");
+    }
+
+    /** Saves a finished game in the database and refreshes "My results". */
+    private void recordGame(String title, GameStats.Result result) {
+        try {
+            stats.record(title, friendName, result);
+            updateStats();
+        } catch (DataAccessException | IllegalArgumentException e) {
+            addLog(e.getMessage());
+        }
+    }
+
+    private void updateStats() {
+        if (statsLabel == null || stats == null) return;
+        try {
+            statsLabel.setText(stats.summary());
+        } catch (DataAccessException e) {
+            statsLabel.setText(e.getMessage());
+        }
     }
 
     // ---------------------------------------------------------------- helpers
