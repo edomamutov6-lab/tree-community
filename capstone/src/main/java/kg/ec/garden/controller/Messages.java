@@ -1,0 +1,38 @@
+package kg.ec.garden.controller;
+
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import kg.ec.garden.db.DataException;
+import kg.ec.garden.service.ValidationException;
+
+/** Shows results and errors in the same way on every screen. */
+final class Messages {
+
+    private Messages() {
+    }
+
+    static void ok(Label status, String text) {
+        status.setStyle("-fx-text-fill: #2e7d32;");
+        status.setText(text);
+    }
+
+    static void problem(Label status, String text) {
+        status.setStyle("-fx-text-fill: #c62828;");
+        status.setText(text);
+    }
+
+    /**
+     * Wrong input -> red text under the form. Database problem -> red text and an error window.
+     * The user never sees a raw exception.
+     */
+    static void show(Label status, RuntimeException e) {
+        problem(status, e.getMessage());
+        if (e instanceof DataException) {
+            Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage());
+            alert.setHeaderText("Database problem");
+            alert.show();
+        } else if (!(e instanceof ValidationException)) {
+            throw e; // a bug, not a user mistake: let it show up while testing
+        }
+    }
+}
