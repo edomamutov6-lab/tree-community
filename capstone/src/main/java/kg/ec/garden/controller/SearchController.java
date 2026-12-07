@@ -1,0 +1,95 @@
+package kg.ec.garden.controller;
+
+import java.util.List;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import kg.ec.garden.model.Member;
+import kg.ec.garden.model.Tree;
+import kg.ec.garden.model.Watering;
+import kg.ec.garden.service.GardenService;
+
+/** Search tab: find trees by species or location and by who planted them; see a tree's waterings. */
+public class SearchController {
+
+    @FXML private TextField searchField;
+    @FXML private ComboBox<Member> memberBox;
+    @FXML private Label status;
+    @FXML private TableView<Tree> results;
+    @FXML private Label details;
+    @FXML private TableView<Watering> history;
+
+    private GardenService service;
+
+    void init(GardenService service) {
+        this.service = service;
+        // an empty choice (null) means "planted by anyone"
+        memberBox.setButtonCell(new ListCell<>() {
+            @Override protected void updateItem(Member m, boolean empty) {
+                super.updateItem(m, empty);
+                setText(m == null ? "Anyone" : m.toString());
+            }
+        });
+        memberBox.setCellFactory(list -> new ListCell<>() {
+            @Override protected void updateItem(Member m, boolean empty) {
+                super.updateItem(m, empty);
+                setText(empty ? null : m == null ? "Anyone" : m.toString());
+            }
+        });
+        results.getSelectionModel().selectedItemProperty().addListener((obs, old, tree) -> showTree(tree));
+        refresh();
+    }
+
+    void refresh() {
+        try {
+            Member chosen = memberBox.getValue();
+            List<Member> members = service.members();
+            memberBox.setItems(FXCollections.observableArrayList(members));
+            memberBox.getItems().add(0, null);
+            memberBox.setValue(chosen == null ? null
+                    : members.stream().filter(m -> m.getId() == chosen.getId()).findFirst().orElse(null));
+            onSearch();
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+
+    @FXML private void onSearch() {
+        try {
+            List<Tree> found = service.searchTrees(searchField.getText(), memberBox.getValue());
+            results.setItems(FXCollections.observableArrayList(found));
+            if (found.isEmpty()) Messages.problem(status, "No trees found. Try another word or \"Anyone\".");
+            else Messages.ok(status, found.size() + " tree(s) found.");
+            showTree(null);
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+
+    @FXML private void onClear() {
+        searchField.clear();
+        memberBox.setValue(null);
+        onSearch();
+    }
+
+    /** Shows the waterings of the selected tree. */
+    private void showTree(Tree tree) {
+        if (tree == null) {
+            details.setText("Select a tree to see its waterings.");
+            history.getItems().clear();
+            return;
+        }
+        try {
+            List<Watering> list = service.waterings(tree);
+            history.setItems(FXCollections.observableArrayList(list));
+            details.setText(tree + ": watered " + list.size() + " time(s), "
+                    + service.totalLiters(tree).stripTrailingZeros().toPlainString() + " liters in total.");
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+}
