@@ -32,9 +32,16 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import kg.ec.treecommunity.db.ContactDao;
+import kg.ec.treecommunity.db.DataAccessException;
+import kg.ec.treecommunity.db.Database;
+import kg.ec.treecommunity.db.DbConfig;
+import kg.ec.treecommunity.db.GardenDao;
+import kg.ec.treecommunity.db.ProfileDao;
 import kg.ec.treecommunity.game.RockPaperScissors;
 import kg.ec.treecommunity.game.TicTacToe;
 import kg.ec.treecommunity.ui.ConnectFourView;
+import kg.ec.treecommunity.ui.DatabaseSetupView;
 import kg.ec.treecommunity.ui.DotsAndBoxesView;
 import kg.ec.treecommunity.ui.GameContext;
 import kg.ec.treecommunity.ui.MemoryView;
@@ -119,7 +126,11 @@ public final class TreeApp extends Application {
 
     // signed-in profile and recent friends
     private static final String NO_FRIEND_COLOR = "#b0bec5";
-    private final Profiles profiles = new Profiles();
+    // data layer (PostgreSQL); created after the database connection works
+    private Database database;
+    private ContactDao contactDao;
+    private GardenDao gardenDao;
+    private Profiles profiles;
     private Profiles.Profile me;
     private Contacts contacts;
     private String friendColor = NO_FRIEND_COLOR;
@@ -183,8 +194,79 @@ public final class TreeApp extends Application {
         stage.focusedProperty().addListener((obs, was, focused) -> {
             if (focused) stopTitleBlink();
         });
-        showSignIn(null, profiles.names().isEmpty());
+        // A database error that nobody caught (e.g. PostgreSQL stopped while the app runs):
+        // show it to the user instead of failing silently.
+        Thread.currentThread().setUncaughtExceptionHandler((thread, error) -> {
+            Throwable cause = error;
+            while (cause != null && !(cause instanceof DataAccessException)) cause = cause.getCause();
+            if (cause != null) showError(cause.getMessage());
+            else error.printStackTrace();
+        });
         stage.show();
+        openDatabase(DbConfig.load(), false);
+    }
+
+    // ---------------------------------------------------------------- database
+
+    /**
+     * Connects to PostgreSQL in the background, creates the tables if needed and opens the sign-in screen.
+     * If it fails, the database settings screen explains why.
+     *
+     * @param save true when the user typed the settings: save them for the next start
+     */
+    private void openDatabase(DbConfig config, boolean save) {
+        if (stage.getScene() == null) {
+            Label wait = new Label("Connecting to the database...");
+            wait.getStyleClass().add("subtitle");
+            VBox box = new VBox(wait);
+            box.setPadding(new Insets(40));
+            stage.setScene(styledScene(box));
+        }
+        Thread worker = new Thread(() -> {
+            try {
+                Database db = new Database(config);
+                db.start(); // checks the connection and creates missing tables
+                ProfileDao profileDao = new ProfileDao(db);
+                ContactDao contactsDao = new ContactDao(db);
+                GardenDao gardensDao = new GardenDao(db);
+                int imported = 0;
+                if (save) config.save(DbConfig.USER_FILE);
+                Platform.runLater(() -> {
+                    database = db;
+                    contactDao = contactsDao;
+                    gardenDao = gardensDao;
+                    profiles = new Profiles(profileDao);
+                    boolean none = profiles.names().isEmpty();
+                    showSignIn(imported > 0 ? imported + " old profile(s) were moved into the database." : null, none);
+                });
+            } catch (DataAccessException | IOException e) {
+                Platform.runLater(() -> showDatabaseSetup(config, e.getMessage()));
+            }
+        }, "tree-database");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    /** Saves the hosted garden; a database problem goes to the Activity tab instead of stopping the game. */
+    private void saveTree() {
+        try {
+            tree.save();
+        } catch (DataAccessException e) {
+            addLog(e.getMessage());
+        }
+    }
+
+    private void showDatabaseSetup(DbConfig config, String error) {
+        stage.setScene(styledScene(DatabaseSetupView.build(config, error, c -> openDatabase(c, true))));
+        stage.sizeToScene();
+    }
+
+    /** A pop-up for errors that happen outside a form (the window stays usable). */
+    private void showError(String message) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, message, ButtonType.OK);
+        alert.setHeaderText("Database problem");
+        alert.initOwner(stage);
+        alert.show();
     }
 
     @Override public void stop() {
@@ -282,10 +364,8 @@ public final class TreeApp extends Application {
                     p = profiles.signIn(name.getText(), password.getText());
                 }
                 signedIn(p);
-            } catch (IllegalArgumentException ex) {
-                status.setText(ex.getMessage());
-            } catch (IOException ex) {
-                status.setText("Could not save the profile: " + ex.getMessage());
+            } catch (IllegalArgumentException | DataAccessException ex) {
+                status.setText(ex.getMessage()); // wrong input or a database problem, said in plain words
             }
         });
 
@@ -314,7 +394,7 @@ public final class TreeApp extends Application {
 
     private void signedIn(Profiles.Profile p) {
         me = p;
-        contacts = new Contacts(p.name());
+        contacts = new Contacts(contactDao, p.id());
         stage.setTitle(windowTitle());
         showStartScreen("Host your garden, or join a friend on the same Wi-Fi.");
     }
@@ -341,8 +421,8 @@ public final class TreeApp extends Application {
                 me = profiles.changeColor(me, (String) now.getUserData());
                 dot.setStyle("-fx-background-color: " + me.flowerColor() + "; -fx-background-radius: 11;");
                 colorInfo.setText(Profiles.colorName(me.flowerColor()) + " flower");
-            } catch (IOException | IllegalArgumentException ex) {
-                status.setText("Could not change the color: " + ex.getMessage());
+            } catch (IllegalArgumentException | DataAccessException ex) {
+                status.setText(ex.getMessage());
             }
         });
         Button changeColor = new Button("Change color");
@@ -482,7 +562,7 @@ public final class TreeApp extends Application {
                     hosting = asHost;
                     mySymbol = asHost ? 'X' : 'O';
                     if (asHost) {
-                        tree.useProfile(profile.name());
+                        tree.useProfile(gardenDao, profile.id());
                         tree.load();
                         friendName = "Friend";
                         friendColor = NO_FRIEND_COLOR;
@@ -593,7 +673,7 @@ public final class TreeApp extends Application {
             if (hosting) {
                 tree.tick(System.currentTimeMillis());
                 sendState();
-                if (++ticks % 10 == 0) tree.save();
+                if (++ticks % 10 == 0) saveTree();
             }
             updateTreeLabels();
             updateWaterButton();
@@ -825,7 +905,7 @@ public final class TreeApp extends Application {
         friendRps = 0;
         rpsDone = false;
         rpsWins = rpsLosses = rpsDraws = 0;
-        if (hosting) tree.save();
+        if (hosting) saveTree();
         if (room != null) { room.close(); room = null; }
         drops.clear();
     }

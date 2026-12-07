@@ -1,12 +1,7 @@
 package kg.ec.treecommunity.model;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Properties;
 import java.util.TimeZone;
+import kg.ec.treecommunity.db.GardenDao;
 
 /**
  * The shared tree.
@@ -15,7 +10,7 @@ import java.util.TimeZone;
  * - The tree is shared and is watered together during a call. Flowers wither faster than the tree.
  * - Streak = how many days in a row the tree was watered. A longer streak makes the tree grow
  *   (Sprout -> Sapling -> Young tree -> Big tree). Missing a day resets the streak.
- * The host computer owns the real state and saves it to a file,
+ * The host computer owns the real state and saves it in PostgreSQL (gardens table, see {@link GardenDao}),
  * so the tree keeps withering even while the app is closed.
  */
 public class TreeState {
@@ -35,11 +30,9 @@ public class TreeState {
 
     private static final String[] STAGES = {"Sprout", "Sapling", "Young tree", "Big tree"};
 
-    /** Save file from version 0.5 and earlier (one garden per computer). */
-    private static final Path OLD_SAVE_FILE = Path.of(System.getProperty("user.home"), ".tree-community.properties");
-
-    /** Each profile has its own garden file in ~/.tree-community/. */
-    private Path saveFile = OLD_SAVE_FILE;
+    /** Where the garden is saved: the host's profile in the gardens table (null = not saved). */
+    private GardenDao store;
+    private int profileId;
 
     private double health = 70;
     private long lastUpdateMillis = System.currentTimeMillis();
@@ -166,50 +159,47 @@ public class TreeState {
     // ------------------------------------------------------------ saving
 
     /** Use the garden that belongs to this profile (the host's garden). */
-    public synchronized void useProfile(String profileName) {
-        saveFile = Profiles.DATA_DIR.resolve("garden-" + Profiles.fileKey(profileName) + ".properties");
+    public synchronized void useProfile(GardenDao dao, int profileId) {
+        this.store = dao;
+        this.profileId = profileId;
     }
 
+    /** Loads the profile's garden from the database (a new profile gets a fresh garden). */
     public synchronized void load() {
-        // reset first, so a new profile starts with a fresh garden
-        health = 70;
-        hostFlower = 70;
-        guestFlower = 70;
-        streak = 0;
-        lastWaterDay = -10;
-        lastUpdateMillis = System.currentTimeMillis();
-        Path from = Files.exists(saveFile) ? saveFile : OLD_SAVE_FILE; // carry over the old garden once
-        if (!Files.exists(from)) return;
-        Properties p = new Properties();
-        try (Reader r = Files.newBufferedReader(from)) {
-            p.load(r);
-            health = clamp(Double.parseDouble(p.getProperty("health", "70")));
-            lastUpdateMillis = Long.parseLong(p.getProperty("lastUpdate", String.valueOf(System.currentTimeMillis())));
-            streak = Integer.parseInt(p.getProperty("streak", "0"));
-            lastWaterDay = Long.parseLong(p.getProperty("lastWaterDay", "-10"));
-            hostFlower = clamp(Double.parseDouble(p.getProperty("hostFlower", "70")));
-            guestFlower = clamp(Double.parseDouble(p.getProperty("guestFlower", "70")));
-            tick(System.currentTimeMillis()); // wither for the time the app was closed
-        } catch (IOException | NumberFormatException ignored) {
-        }
+        long now = System.currentTimeMillis();
+        restore(store == null ? null : store.find(profileId).orElse(null), now);
     }
 
+    /** Saves the garden to the database. */
     public synchronized void save() {
-        Properties p = new Properties();
-        p.setProperty("health", String.valueOf(health));
-        p.setProperty("lastUpdate", String.valueOf(lastUpdateMillis));
-        p.setProperty("streak", String.valueOf(streak));
-        p.setProperty("lastWaterDay", String.valueOf(lastWaterDay));
-        p.setProperty("hostFlower", String.valueOf(hostFlower));
-        p.setProperty("guestFlower", String.valueOf(guestFlower));
-        try {
-            Files.createDirectories(saveFile.getParent());
-        } catch (IOException ignored) {
+        if (store != null) store.save(profileId, snapshot());
+    }
+
+    /** All the numbers of this garden, as stored in the database. */
+    public synchronized GardenDao.Row snapshot() {
+        return new GardenDao.Row(health, hostFlower, guestFlower, streak, lastWaterDay, lastUpdateMillis);
+    }
+
+    /**
+     * Puts a saved garden back (null = a fresh garden) and withers it for the time the app was closed.
+     */
+    public synchronized void restore(GardenDao.Row saved, long now) {
+        if (saved == null) {
+            health = 70;
+            hostFlower = 70;
+            guestFlower = 70;
+            streak = 0;
+            lastWaterDay = -10;
+            lastUpdateMillis = now;
+            return;
         }
-        try (Writer w = Files.newBufferedWriter(saveFile)) {
-            p.store(w, "Tree Community save");
-        } catch (IOException ignored) {
-        }
+        health = clamp(saved.health());
+        hostFlower = clamp(saved.hostFlower());
+        guestFlower = clamp(saved.guestFlower());
+        streak = Math.max(0, saved.streak());
+        lastWaterDay = saved.lastWaterDay();
+        lastUpdateMillis = saved.lastUpdateMillis();
+        tick(now); // wither for the time the app was closed
     }
 
     private static double clamp(double v) {
