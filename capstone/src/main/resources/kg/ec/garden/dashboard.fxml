@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Form 5: the garden at a glance - totals, two charts and the trees that need water. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ec.garden.controller.DashboardController" spacing="12">
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+    <HBox spacing="12">
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="membersCount" styleClass="stat-number" text="0"/><Label text="members" styleClass="stat-label"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="treesCount" styleClass="stat-number" text="0"/><Label text="trees" styleClass="stat-label"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="wateringsCount" styleClass="stat-number" text="0"/><Label text="waterings" styleClass="stat-label"/></VBox>
+        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="litersCount" styleClass="stat-number" text="0"/><Label text="liters of water" styleClass="stat-label"/></VBox>
+    </HBox>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <PieChart fx:id="speciesChart" title="Trees by species" legendVisible="false" prefWidth="340" HBox.hgrow="ALWAYS"/>
+        <BarChart fx:id="litersChart" title="Liters given by each member" legendVisible="false" prefWidth="400" HBox.hgrow="ALWAYS">
+            <xAxis><CategoryAxis/></xAxis>
+            <yAxis><NumberAxis label="liters"/></yAxis>
+        </BarChart>
+    </HBox>
+    <HBox spacing="8">
+        <Label text="Needs water (not watered for 7 days)" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Refresh" onAction="#refresh"/>
+    </HBox>
+    <ListView fx:id="thirstyList" prefHeight="130" minHeight="90">
+        <placeholder><Label text="All trees were watered this week."/></placeholder>
+    </ListView>
+    <Label fx:id="status" wrapText="true"/>
+</VBox>
