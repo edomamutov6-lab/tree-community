@@ -1,0 +1,6 @@
+# PostgreSQL connection for Garden Registry.
+# Copy this file to db.properties (same folder as pom.xml) and write your own password.
+# db.properties is in .gitignore, so the password never goes to GitHub.
+db.url=jdbc:postgresql://localhost:5432/garden_registry
+db.user=postgres
+db.password=postgres
