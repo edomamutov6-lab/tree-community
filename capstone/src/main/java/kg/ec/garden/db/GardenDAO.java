@@ -237,6 +237,112 @@ public class GardenDAO {
         }
     }
 
+    // ------------------------------------------------------------------ editing
+
+    /** Changes a member's name and email. Returns false when there is no member with this id. */
+    public boolean updateMember(int id, String name, String email) {
+        String sql = "UPDATE members SET name = ?, email = ? WHERE id = ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setString(2, email);
+            ps.setInt(3, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw error("update the member", e);
+        }
+    }
+
+    /** Changes a tree. Returns false when there is no tree with this id. */
+    public boolean updateTree(int id, String species, String location, LocalDate plantedOn, int memberId) {
+        String sql = "UPDATE trees SET species = ?, location = ?, planted_on = ?, member_id = ? WHERE id = ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, species);
+            ps.setString(2, location);
+            ps.setDate(3, Date.valueOf(plantedOn));
+            ps.setInt(4, memberId);
+            ps.setInt(5, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw error("update the tree", e);
+        }
+    }
+
+    /** Earliest watering of a tree, or null when it was never watered (a new planting date can't be after it). */
+    public LocalDate firstWatering(int treeId) {
+        String sql = "SELECT MIN(watered_on) FROM waterings WHERE tree_id = ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, treeId);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                Date d = rs.getDate(1);
+                return d == null ? null : d.toLocalDate();
+            }
+        } catch (SQLException e) {
+            throw error("check the waterings", e);
+        }
+    }
+
+    // ------------------------------------------------------------------ dashboard
+
+    /** One number per label, for the charts, e.g. ("Apple", 3). Kept in the order of the query. */
+    public record Count(String label, double value) {}
+
+    /** How many members, trees and waterings there are, and all liters together. */
+    public double[] totals() {
+        String sql = "SELECT (SELECT COUNT(*) FROM members), (SELECT COUNT(*) FROM trees), "
+                + "(SELECT COUNT(*) FROM waterings), (SELECT COALESCE(SUM(liters), 0) FROM waterings)";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return new double[] {rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getDouble(4)};
+        } catch (SQLException e) {
+            throw error("count the totals", e);
+        }
+    }
+
+    /** Number of trees of each species, most common first. */
+    public List<Count> treesBySpecies() {
+        return counts("SELECT species, COUNT(*) FROM trees GROUP BY species ORDER BY COUNT(*) DESC, species",
+                "count the species");
+    }
+
+    /** Liters each member has given, most first (members who never watered are left out). */
+    public List<Count> litersByMember() {
+        return counts("SELECT m.name, SUM(w.liters) FROM waterings w JOIN members m ON m.id = w.member_id "
+                + "GROUP BY m.id, m.name ORDER BY SUM(w.liters) DESC, m.name", "count the liters per member");
+    }
+
+    /** Trees that were never watered or not for {@code days} days: they need water. */
+    public List<Tree> thirstyTrees(int days) {
+        String sql = "SELECT t.id, t.species, t.location, t.planted_on, t.member_id, m.name "
+                + "FROM trees t JOIN members m ON m.id = t.member_id "
+                + "LEFT JOIN waterings w ON w.tree_id = t.id "
+                + "GROUP BY t.id, m.name HAVING COALESCE(MAX(w.watered_on), t.planted_on) < ? "
+                + "ORDER BY COALESCE(MAX(w.watered_on), t.planted_on), t.id";
+        List<Tree> list = new ArrayList<>();
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(LocalDate.now().minusDays(days)));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Tree(rs.getInt(1), rs.getString(2), rs.getString(3),
+                            rs.getDate(4).toLocalDate(), rs.getInt(5), rs.getString(6)));
+                }
+            }
+        } catch (SQLException e) {
+            throw error("find thirsty trees", e);
+        }
+        return list;
+    }
+
+    private List<Count> counts(String sql, String action) {
+        List<Count> list = new ArrayList<>();
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) list.add(new Count(rs.getString(1), rs.getDouble(2)));
+        } catch (SQLException e) {
+            throw error(action, e);
+        }
+        return list;
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private boolean deleteById(String sql, int id, String action) {
