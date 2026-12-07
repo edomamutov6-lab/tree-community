@@ -1,18 +1,12 @@
 package kg.ec.treecommunity.model;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Properties;
+import kg.ec.treecommunity.db.ContactDao;
 
 /**
- * "Recent friends" for one profile: who you played with, their IP, port and room code,
+ * "Recent friends" for one profile (business layer): who you played with, their IP, port and room code,
  * so you can join them again with one click. Keeps the 8 most recent friends.
+ * The list is stored in the contacts table by {@link ContactDao}.
  */
 public final class Contacts {
 
@@ -24,47 +18,42 @@ public final class Contacts {
     }
 
     public static final int MAX = 8;
+    public static final int DEFAULT_PORT = 4545;
+    private static final String DEFAULT_COLOR = "#7e57c2";
 
-    private final Path file;
-    private final List<Contact> list = new ArrayList<>();
+    private final ContactDao dao;
+    private final int profileId;
 
-    public Contacts(String profileName) {
-        this(Profiles.DATA_DIR, profileName);
-    }
-
-    public Contacts(Path dataDir, String profileName) {
-        this.file = dataDir.resolve("contacts-" + Profiles.fileKey(profileName) + ".properties");
-        load();
+    public Contacts(ContactDao dao, int profileId) {
+        this.dao = dao;
+        this.profileId = profileId;
     }
 
     /** Most recent first. */
-    public synchronized List<Contact> all() {
-        return List.copyOf(list);
+    public List<Contact> all() {
+        return dao.findByProfile(profileId).stream()
+                .map(r -> new Contact(r.name(), r.address(), r.port(), r.code(), r.color(), r.lastSeen()))
+                .toList();
     }
 
     /**
      * Adds or updates a friend. If we already know their code and the new one is empty,
-     * the old code is kept.
+     * the old code is kept; port 0 means "keep the old port" (or 4545 for a new friend).
      */
-    public synchronized void remember(String name, String address, int port, String code, String color) {
-        Contact old = find(name);
-        String keepCode = (code == null || code.isBlank()) && old != null ? old.code() : (code == null ? "" : code);
-        int keepPort = port > 0 ? port : (old != null ? old.port() : 4545);
-        list.removeIf(c -> c.name().equalsIgnoreCase(name));
-        list.add(0, new Contact(name, address, keepPort, keepCode,
-                Profiles.isColor(color) ? color : "#7e57c2", System.currentTimeMillis()));
-        while (list.size() > MAX) list.remove(list.size() - 1);
-        save();
+    public void remember(String name, String address, int port, String code, String color) {
+        List<Contact> current = all();
+        Contact old = current.stream().filter(c -> c.name().equalsIgnoreCase(name)).findFirst().orElse(null);
+        // newest friend must be on top even if two friends are saved within the same millisecond
+        long now = Math.max(System.currentTimeMillis(), current.isEmpty() ? 0 : current.get(0).lastSeen() + 1);
+        String keepCode = (code == null || code.isBlank()) && old != null ? old.code() : (code == null ? "" : code.strip());
+        if (!keepCode.isEmpty() && !keepCode.matches("[0-9]{4}")) keepCode = "";
+        int keepPort = port > 0 && port <= 65535 ? port : (old != null ? old.port() : DEFAULT_PORT);
+        dao.save(profileId, new ContactDao.Row(name, address, keepPort, keepCode,
+                Profiles.isColor(color) ? color.toLowerCase() : DEFAULT_COLOR, now), MAX);
     }
 
-    public synchronized void forget(String name) {
-        list.removeIf(c -> c.name().equalsIgnoreCase(name));
-        save();
-    }
-
-    private Contact find(String name) {
-        for (Contact c : list) if (c.name().equalsIgnoreCase(name)) return c;
-        return null;
+    public void forget(String name) {
+        dao.delete(profileId, name);
     }
 
     /** "just now", "5 min ago", "3 h ago", "2 days ago". */
@@ -76,45 +65,5 @@ public final class Contacts {
         if (hours < 24) return hours + " h ago";
         long days = hours / 24;
         return days == 1 ? "yesterday" : days + " days ago";
-    }
-
-    private void load() {
-        if (!Files.exists(file)) return;
-        Properties p = new Properties();
-        try (Reader r = Files.newBufferedReader(file)) {
-            p.load(r);
-            for (int i = 0; i < MAX; i++) {
-                String name = p.getProperty(i + ".name");
-                if (name == null) continue;
-                list.add(new Contact(name,
-                        p.getProperty(i + ".address", "127.0.0.1"),
-                        Integer.parseInt(p.getProperty(i + ".port", "4545")),
-                        p.getProperty(i + ".code", ""),
-                        p.getProperty(i + ".color", "#7e57c2"),
-                        Long.parseLong(p.getProperty(i + ".lastSeen", "0"))));
-            }
-            list.sort(Comparator.comparingLong(Contact::lastSeen).reversed());
-        } catch (IOException | NumberFormatException ignored) {
-        }
-    }
-
-    private void save() {
-        Properties p = new Properties();
-        for (int i = 0; i < list.size(); i++) {
-            Contact c = list.get(i);
-            p.setProperty(i + ".name", c.name());
-            p.setProperty(i + ".address", c.address());
-            p.setProperty(i + ".port", String.valueOf(c.port()));
-            p.setProperty(i + ".code", c.code());
-            p.setProperty(i + ".color", c.color());
-            p.setProperty(i + ".lastSeen", String.valueOf(c.lastSeen()));
-        }
-        try {
-            Files.createDirectories(file.getParent());
-            try (Writer w = Files.newBufferedWriter(file)) {
-                p.store(w, "Tree Community recent friends");
-            }
-        } catch (IOException ignored) {
-        }
     }
 }

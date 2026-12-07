@@ -1,104 +1,95 @@
 package kg.ec.treecommunity.model;
 
-import java.io.IOException;
-import java.io.Reader;
-import java.io.Writer;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
-import java.util.Properties;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
+import kg.ec.treecommunity.db.ProfileDao;
 
 /**
- * Profiles saved on this computer: name, password, flower color and a fixed room code.
+ * Profiles (business layer): name, password, flower color and a fixed room code.
+ * The rules live here; the rows are stored in PostgreSQL by {@link ProfileDao}.
  * Passwords are never stored as plain text, only as a salted PBKDF2 hash.
- * Several profiles can live on one computer (handy for testing two windows).
+ * Several profiles can live in one database (handy for testing two windows).
  */
 public final class Profiles {
 
-    public record Profile(String name, String flowerColor, String roomCode) {}
+    /** A signed-in profile. id is the primary key in the profiles table. */
+    public record Profile(int id, String name, String flowerColor, String roomCode) {}
 
     /** Flower colors to choose from, with names for the buttons. */
     public static final String[] COLORS = {"#e91e63", "#7e57c2", "#ff7043", "#42a5f5", "#fdd835", "#26a69a"};
     public static final String[] COLOR_NAMES = {"Pink", "Purple", "Orange", "Blue", "Yellow", "Teal"};
 
+    /** Folder of the old file-based version (0.7 and earlier); only used to import old data. */
     public static final Path DATA_DIR = Path.of(System.getProperty("user.home"), ".tree-community");
 
+    public static final int MAX_NAME = 30;
+    public static final int MIN_PASSWORD = 4;
+    public static final int MAX_PASSWORD = 100;
     private static final int ITERATIONS = 65_536;
-    private static final int MIN_PASSWORD = 4;
 
-    private final Path file;
-    private final Properties props = new Properties();
+    private final ProfileDao dao;
     private final SecureRandom random = new SecureRandom();
 
-    public Profiles() {
-        this(DATA_DIR);
+    public Profiles(ProfileDao dao) {
+        this.dao = dao;
     }
 
-    public Profiles(Path dataDir) {
-        this.file = dataDir.resolve("profiles.properties");
-        load();
+    public boolean exists(String name) {
+        return name != null && dao.findByKey(key(name)).isPresent();
     }
 
-    public synchronized boolean exists(String name) {
-        return props.containsKey(key(name) + ".name");
+    /** Names of all profiles, for the sign-in screen. */
+    public List<String> names() {
+        return dao.names();
     }
 
-    /** Names of all profiles on this computer, for the sign-in screen. */
-    public synchronized List<String> names() {
-        List<String> names = new ArrayList<>();
-        for (String k : props.stringPropertyNames()) {
-            if (k.endsWith(".name")) names.add(props.getProperty(k));
-        }
-        names.sort(String.CASE_INSENSITIVE_ORDER);
-        return names;
-    }
-
-    public synchronized Profile create(String name, String password, String color) throws IOException {
+    /**
+     * Creates a profile.
+     *
+     * @throws IllegalArgumentException with a message for the user when the input is not valid
+     */
+    public Profile create(String name, String password, String color) {
         String clean = validateName(name);
-        if (password == null || password.length() < MIN_PASSWORD) {
-            throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD + " characters.");
-        }
+        validatePassword(password);
         if (!isColor(color)) throw new IllegalArgumentException("Pick a flower color.");
-        if (exists(clean)) throw new IllegalArgumentException("The name \"" + clean + "\" is already taken on this computer.");
+        if (exists(clean)) throw new IllegalArgumentException("The name \"" + clean + "\" is already taken.");
 
         byte[] salt = new byte[16];
         random.nextBytes(salt);
-        String k = key(clean);
-        props.setProperty(k + ".name", clean);
-        props.setProperty(k + ".salt", Base64.getEncoder().encodeToString(salt));
-        props.setProperty(k + ".hash", Base64.getEncoder().encodeToString(hash(password, salt)));
-        props.setProperty(k + ".color", color.toLowerCase(Locale.ROOT));
-        props.setProperty(k + ".code", "%04d".formatted(random.nextInt(10000)));
-        save();
-        return profile(k);
+        String c = color.toLowerCase(Locale.ROOT);
+        String code = "%04d".formatted(random.nextInt(10000));
+        int id = dao.insert(clean, key(clean), encode(salt), encode(hash(password, salt)), c, code);
+        return new Profile(id, clean, c, code);
     }
 
-    public synchronized Profile signIn(String name, String password) {
-        String k = key(name == null ? "" : name);
-        if (!props.containsKey(k + ".name")) {
-            throw new IllegalArgumentException("No profile with this name. Create one first.");
-        }
-        byte[] salt = Base64.getDecoder().decode(props.getProperty(k + ".salt"));
-        byte[] expected = Base64.getDecoder().decode(props.getProperty(k + ".hash"));
-        byte[] actual = hash(password == null ? "" : password, salt);
-        if (!MessageDigest.isEqual(expected, actual)) throw new IllegalArgumentException("Wrong password.");
-        return profile(k);
+    /**
+     * Checks the name and password.
+     *
+     * @throws IllegalArgumentException "No profile..." or "Wrong password."
+     */
+    public Profile signIn(String name, String password) {
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Enter your name.");
+        if (password == null || password.isEmpty()) throw new IllegalArgumentException("Enter your password.");
+        ProfileDao.Row row = dao.findByKey(key(name))
+                .orElseThrow(() -> new IllegalArgumentException("No profile with this name. Create one first."));
+        byte[] salt = Base64.getDecoder().decode(row.salt());
+        byte[] expected = Base64.getDecoder().decode(row.hash());
+        if (!MessageDigest.isEqual(expected, hash(password, salt))) throw new IllegalArgumentException("Wrong password.");
+        return new Profile(row.id(), row.name(), row.color(), row.roomCode());
     }
 
-    public synchronized Profile changeColor(Profile p, String color) throws IOException {
+    public Profile changeColor(Profile p, String color) {
         if (!isColor(color)) throw new IllegalArgumentException("Pick a flower color.");
-        String k = key(p.name());
-        props.setProperty(k + ".color", color.toLowerCase(Locale.ROOT));
-        save();
-        return profile(k);
+        String c = color.toLowerCase(Locale.ROOT);
+        dao.updateColor(p.id(), c);
+        return new Profile(p.id(), p.name(), c, p.roomCode());
     }
 
     public static boolean isColor(String color) {
@@ -112,26 +103,42 @@ public final class Profiles {
         return "Custom";
     }
 
-    /** A safe file-name version of a profile name, e.g. "Edo M" -> "edo_m". */
+    /** A safe file-name version of a profile name, e.g. "Edo M" -> "edo_m" (old save files used it). */
     public static String fileKey(String name) {
         return key(name).replaceAll("[^a-z0-9]", "_");
     }
 
-    private Profile profile(String k) {
-        return new Profile(props.getProperty(k + ".name"), props.getProperty(k + ".color"), props.getProperty(k + ".code"));
-    }
-
-    private static String key(String name) {
+    /** Lower-case name without spaces around it: "Edo" and " edo " are the same profile. */
+    public static String key(String name) {
         return name.strip().toLowerCase(Locale.ROOT);
     }
 
-    private static String validateName(String name) {
+    /** 1 to 30 characters: letters (any language), digits, space, dot, dash, underscore. */
+    public static String validateName(String name) {
         String clean = name == null ? "" : name.strip();
-        if (clean.isEmpty() || clean.length() > 30) throw new IllegalArgumentException("Use a name of 1 to 30 characters.");
+        if (clean.isEmpty() || clean.length() > MAX_NAME) {
+            throw new IllegalArgumentException("Use a name of 1 to " + MAX_NAME + " characters.");
+        }
+        if (!clean.matches("[\\p{L}\\p{N} ._-]+")) {
+            throw new IllegalArgumentException("A name may use letters, digits, spaces and . _ - only.");
+        }
         return clean;
     }
 
-    private static byte[] hash(String password, byte[] salt) {
+    private static void validatePassword(String password) {
+        if (password == null || password.length() < MIN_PASSWORD) {
+            throw new IllegalArgumentException("Password must be at least " + MIN_PASSWORD + " characters.");
+        }
+        if (password.length() > MAX_PASSWORD) {
+            throw new IllegalArgumentException("Password must be at most " + MAX_PASSWORD + " characters.");
+        }
+        if (!password.strip().equals(password)) {
+            throw new IllegalArgumentException("Password can't start or end with a space.");
+        }
+    }
+
+    /** PBKDF2 with SHA-256, 65536 rounds: slow on purpose, so passwords are hard to guess from the hash. */
+    static byte[] hash(String password, byte[] salt) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, ITERATIONS, 256);
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
@@ -140,18 +147,7 @@ public final class Profiles {
         }
     }
 
-    private void load() {
-        if (!Files.exists(file)) return;
-        try (Reader r = Files.newBufferedReader(file)) {
-            props.load(r);
-        } catch (IOException ignored) {
-        }
-    }
-
-    private void save() throws IOException {
-        Files.createDirectories(file.getParent());
-        try (Writer w = Files.newBufferedWriter(file)) {
-            props.store(w, "Tree Community profiles (passwords are hashed)");
-        }
+    private static String encode(byte[] bytes) {
+        return Base64.getEncoder().encodeToString(bytes);
     }
 }
