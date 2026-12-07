@@ -1,0 +1,6 @@
+# PostgreSQL connection for Tree Community.
+# Copy this file to db.properties (same folder) and put your own password.
+# db.properties is in .gitignore, so your password never goes to GitHub.
+db.url=jdbc:postgresql://localhost:5432/tree_community
+db.user=postgres
+db.password=postgres
