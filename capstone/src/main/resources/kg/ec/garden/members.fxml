@@ -7,22 +7,31 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Form 1: add a member; list of all members. -->
+<!-- Form 1: add or edit a member; list of all members with a quick filter. Click a row to edit it. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.MembersController" spacing="10">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Add a member" style="-fx-font-weight: bold;"/>
+    <Label fx:id="formTitle" text="Add a member" styleClass="section-title"/>
     <GridPane hgap="8" vgap="8">
         <Label text="Name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <TextField fx:id="nameField" promptText="e.g. Edo" prefColumnCount="25" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
         <Label text="Email" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <TextField fx:id="emailField" promptText="name@example.com" onAction="#onAdd" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        <Button text="Add member" onAction="#onAdd" defaultButton="true" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="2" GridPane.columnIndex="1">
+            <Button fx:id="addButton" text="Add member" onAction="#onAdd" defaultButton="true"/>
+            <Button fx:id="saveButton" text="Save changes" onAction="#onSave" disable="true"/>
+            <Button text="Clear" onAction="#onClear"/>
+        </HBox>
     </GridPane>
     <Label fx:id="status" wrapText="true"/>
-    <Label text="All members" style="-fx-font-weight: bold;"/>
+    <HBox spacing="8">
+        <Label text="All members" styleClass="section-title"/>
+        <TextField fx:id="filterField" promptText="filter by name or email" prefColumnCount="20"/>
+        <Label fx:id="countLabel" styleClass="hint"/>
+    </HBox>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="No members yet. Add the first one above."/></placeholder>
         <columns>

@@ -15,7 +15,7 @@
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.WateringsController" spacing="10">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Record a watering" style="-fx-font-weight: bold;"/>
+    <Label text="Record a watering" styleClass="section-title"/>
     <GridPane hgap="8" vgap="8">
         <Label text="Tree" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <ComboBox fx:id="treeBox" promptText="choose a tree" prefWidth="300" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
@@ -28,7 +28,7 @@
         <Button text="Save watering" onAction="#onAdd" defaultButton="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
     </GridPane>
     <Label fx:id="status" wrapText="true"/>
-    <Label text="All waterings" style="-fx-font-weight: bold;"/>
+    <Label text="All waterings" styleClass="section-title"/>
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="No waterings yet."/></placeholder>
         <columns>
