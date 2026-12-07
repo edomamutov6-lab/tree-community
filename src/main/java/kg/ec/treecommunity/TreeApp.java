@@ -3,7 +3,11 @@ package kg.ec.treecommunity;
 import java.io.IOException;
 import java.net.*;
 import java.net.URL;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -32,6 +36,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import kg.ec.treecommunity.db.ChatDao;
 import kg.ec.treecommunity.db.ContactDao;
 import kg.ec.treecommunity.db.DataAccessException;
 import kg.ec.treecommunity.db.Database;
@@ -47,6 +52,7 @@ import kg.ec.treecommunity.ui.GameContext;
 import kg.ec.treecommunity.ui.MemoryView;
 import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
+import kg.ec.treecommunity.model.ChatHistory;
 import kg.ec.treecommunity.model.Contacts;
 import kg.ec.treecommunity.model.LegacyImport;
 import kg.ec.treecommunity.model.Profiles;
@@ -131,6 +137,8 @@ public final class TreeApp extends Application {
     private Database database;
     private ContactDao contactDao;
     private GardenDao gardenDao;
+    private ChatDao chatDao;
+    private ChatHistory chat;
     private Profiles profiles;
     private Profiles.Profile me;
     private Contacts contacts;
@@ -165,6 +173,7 @@ public final class TreeApp extends Application {
     private Label chatHint;
     private TextField messageField;
     private Button sendButton;
+    private Label chatError;
 
     // call tab
     private Label avatar;
@@ -236,6 +245,7 @@ public final class TreeApp extends Application {
                     database = db;
                     contactDao = contactsDao;
                     gardenDao = gardensDao;
+                    chatDao = new ChatDao(db);
                     profiles = new Profiles(profileDao);
                     boolean none = profiles.names().isEmpty();
                     showSignIn(imported > 0 ? imported + " old profile(s) were moved into the database." : null, none);
@@ -396,6 +406,7 @@ public final class TreeApp extends Application {
     private void signedIn(Profiles.Profile p) {
         me = p;
         contacts = new Contacts(contactDao, p.id());
+        chat = new ChatHistory(chatDao, p.id());
         stage.setTitle(windowTitle());
         showStartScreen("Host your garden, or join a friend on the same Wi-Fi.");
     }
@@ -574,6 +585,7 @@ public final class TreeApp extends Application {
                     }
                     game.reset();
                     showGarden();
+                    if (!asHost) showChatHistory();
                     moreGames.forEach(NetGameView::onConnected);
                 });
             } catch (IOException | IllegalArgumentException e) {
@@ -718,8 +730,22 @@ public final class TreeApp extends Application {
         sendButton.setOnAction(e -> sendChat());
         HBox inputRow = new HBox(8, messageField, sendButton);
         HBox.setHgrow(messageField, Priority.ALWAYS);
+        // live character counter / input error under the message field
+        chatError = new Label();
+        chatError.getStyleClass().add("form-error");
+        show(chatError, false);
+        messageField.textProperty().addListener((obs, old, now) -> {
+            int length = now.strip().length();
+            boolean tooLong = length > ChatHistory.MAX_LENGTH;
+            chatError.setText(tooLong ? "Too long: " + length + " of " + ChatHistory.MAX_LENGTH + " characters." : "");
+            show(chatError, tooLong);
+            sendButton.setDisable(!isConnected() || tooLong);
+        });
+        Hyperlink clear = new Hyperlink("Clear chat history");
+        clear.getStyleClass().add("chat-hint");
+        clear.setOnAction(e -> clearChatHistory());
 
-        VBox pane = new VBox(10, chatScroll, inputRow);
+        VBox pane = new VBox(6, chatScroll, inputRow, chatError, clear);
         pane.setPadding(new Insets(10, 2, 2, 2));
         VBox.setVgrow(chatScroll, Priority.ALWAYS);
         return pane;
@@ -925,6 +951,7 @@ public final class TreeApp extends Application {
                     contacts.remember(guest, address == null ? "127.0.0.1" : address.getHostAddress(), 0, "", friendColor);
                     addLog(guest + " joined the garden");
                     addSystemChat(guest + " joined the garden");
+                    showChatHistory();
                     game.reset();
                     refreshGame();
                     newRpsRound(false);
@@ -950,7 +977,10 @@ public final class TreeApp extends Application {
             }
 
             public void onChat(String author, String text) {
-                ui(id, () -> addChatBubble(author, text, false));
+                ui(id, () -> {
+                    addChatBubble(author, text, false);
+                    saveChat(author, text, false);
+                });
             }
 
             public void onWater(String author, int target) {
@@ -1057,20 +1087,73 @@ public final class TreeApp extends Application {
     // ---------------------------------------------------------------- chat
 
     private void sendChat() {
-        String text = messageField.getText().strip();
-        if (text.isEmpty() || !isConnected()) return;
+        if (!isConnected()) return;
+        String text;
+        try {
+            text = ChatHistory.validate(messageField.getText()); // not empty, at most 500 characters
+        } catch (IllegalArgumentException e) {
+            chatError.setText(e.getMessage());
+            show(chatError, true);
+            return;
+        }
         try {
             room.sendChat(text);
             addChatBubble(myName, text, true);
             messageField.clear();
+            saveChat(myName, text, true);
         } catch (IOException | IllegalArgumentException e) {
             addLog(e.getMessage());
         }
     }
 
+    /** Saves a message in the chat history; a database problem is logged, the chat keeps working. */
+    private void saveChat(String author, String text, boolean mine) {
+        try {
+            chat.add(friendName, author, text, mine);
+        } catch (DataAccessException | IllegalArgumentException e) {
+            addLog(e.getMessage());
+        }
+    }
+
+    /** Shows the last saved messages with the friend who just connected. */
+    private void showChatHistory() {
+        List<ChatDao.Row> old;
+        try {
+            old = chat.recent(friendName);
+        } catch (DataAccessException e) {
+            addLog(e.getMessage());
+            return;
+        }
+        if (old.isEmpty()) return;
+        addSystemChat("Earlier messages with " + friendName);
+        for (ChatDao.Row m : old) addChatBubble(m.author(), m.body(), m.mine(), m.sentAt(), false);
+        addSystemChat("- today -");
+    }
+
+    private void clearChatHistory() {
+        if (chat == null) return;
+        try {
+            int deleted = chat.clear(friendName);
+            chatBox.getChildren().clear();
+            addSystemChat(deleted + " saved message(s) with " + friendName + " deleted");
+        } catch (DataAccessException e) {
+            addLog(e.getMessage());
+        }
+    }
+
     private void addChatBubble(String author, String text, boolean mine) {
+        addChatBubble(author, text, mine, System.currentTimeMillis(), true);
+    }
+
+    /**
+     * Adds a chat bubble. live = false for old messages from the history:
+     * no sound, no unread counter, and the date is shown when it was not today.
+     */
+    private void addChatBubble(String author, String text, boolean mine, long sentAt, boolean live) {
         removeChatHint();
-        String time = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+        LocalDateTime when = LocalDateTime.ofInstant(Instant.ofEpochMilli(sentAt), ZoneId.systemDefault());
+        String time = when.format(DateTimeFormatter.ofPattern(
+                when.toLocalDate().equals(LocalDate.now()) ? "HH:mm" : "dd.MM HH:mm"));
         Label meta = new Label((mine ? "You" : author) + "  " + time);
         meta.getStyleClass().add("bubble-meta");
         Label body = new Label(text);
@@ -1085,7 +1168,7 @@ public final class TreeApp extends Application {
         row.setAlignment(mine ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
         chatBox.getChildren().add(row);
 
-        if (!mine) {
+        if (!mine && live) {
             Sound.splash();
             if (!chatTab.isSelected()) {
                 unreadChat++;
