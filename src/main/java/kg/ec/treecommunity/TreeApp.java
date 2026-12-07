@@ -48,6 +48,7 @@ import kg.ec.treecommunity.ui.MemoryView;
 import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.Contacts;
+import kg.ec.treecommunity.model.LegacyImport;
 import kg.ec.treecommunity.model.Profiles;
 import kg.ec.treecommunity.model.TreeState;
 import kg.ec.treecommunity.voice.VoiceCall;
@@ -229,7 +230,7 @@ public final class TreeApp extends Application {
                 ProfileDao profileDao = new ProfileDao(db);
                 ContactDao contactsDao = new ContactDao(db);
                 GardenDao gardensDao = new GardenDao(db);
-                int imported = 0;
+                int imported = new LegacyImport(profileDao, contactsDao, gardensDao).run();
                 if (save) config.save(DbConfig.USER_FILE);
                 Platform.runLater(() -> {
                     database = db;
