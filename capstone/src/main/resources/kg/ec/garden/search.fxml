@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Form 4: search and filter trees; waterings of the selected tree. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ec.garden.controller.SearchController" spacing="10">
+    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+    <Label text="Find trees" style="-fx-font-weight: bold;"/>
+    <HBox spacing="8">
+        <TextField fx:id="searchField" promptText="species or location" prefColumnCount="20" onAction="#onSearch"/>
+        <Label text="planted by" style="-fx-padding: 4 0 0 0;"/>
+        <ComboBox fx:id="memberBox" prefWidth="220"/>
+        <Button text="Search" onAction="#onSearch" defaultButton="true"/>
+        <Button text="Clear" onAction="#onClear"/>
+    </HBox>
+    <Label fx:id="status" wrapText="true"/>
+    <TableView fx:id="results" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No trees match."/></placeholder>
+        <columns>
+            <TableColumn text="ID" prefWidth="50"><cellValueFactory><PropertyValueFactory property="id"/></cellValueFactory></TableColumn>
+            <TableColumn text="Species" prefWidth="160"><cellValueFactory><PropertyValueFactory property="species"/></cellValueFactory></TableColumn>
+            <TableColumn text="Location" prefWidth="220"><cellValueFactory><PropertyValueFactory property="location"/></cellValueFactory></TableColumn>
+            <TableColumn text="Planted on" prefWidth="110"><cellValueFactory><PropertyValueFactory property="plantedOn"/></cellValueFactory></TableColumn>
+            <TableColumn text="Planted by" prefWidth="160"><cellValueFactory><PropertyValueFactory property="memberName"/></cellValueFactory></TableColumn>
+        </columns>
+    </TableView>
+    <Label fx:id="details" style="-fx-font-weight: bold;"/>
+    <TableView fx:id="history" prefHeight="150">
+        <placeholder><Label text="No waterings for this tree."/></placeholder>
+        <columns>
+            <TableColumn text="Date" prefWidth="110"><cellValueFactory><PropertyValueFactory property="wateredOn"/></cellValueFactory></TableColumn>
+            <TableColumn text="Watered by" prefWidth="180"><cellValueFactory><PropertyValueFactory property="memberName"/></cellValueFactory></TableColumn>
+            <TableColumn text="Liters" prefWidth="80"><cellValueFactory><PropertyValueFactory property="liters"/></cellValueFactory></TableColumn>
+        </columns>
+    </TableView>
+</VBox>
