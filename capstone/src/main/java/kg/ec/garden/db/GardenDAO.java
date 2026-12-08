@@ -343,6 +343,69 @@ public class GardenDAO {
         return list;
     }
 
+    // ------------------------------------------------------------------ reports (a period of dates)
+
+    /** Waterings, liters, members who watered and trees that got water between two dates (both included). */
+    public double[] periodTotals(LocalDate from, LocalDate to) {
+        String sql = "SELECT COUNT(*), COALESCE(SUM(liters), 0), COUNT(DISTINCT member_id), COUNT(DISTINCT tree_id) "
+                + "FROM waterings WHERE watered_on BETWEEN ? AND ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(from));
+            ps.setDate(2, Date.valueOf(to));
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return new double[] {rs.getLong(1), rs.getDouble(2), rs.getLong(3), rs.getLong(4)};
+            }
+        } catch (SQLException e) {
+            throw error("count the period", e);
+        }
+    }
+
+    /** Liters per week (label = Monday of the week, yyyy-mm-dd), oldest week first. */
+    public List<Count> litersByWeek(LocalDate from, LocalDate to) {
+        return periodCounts("SELECT to_char(date_trunc('week', watered_on), 'YYYY-MM-DD') AS week, SUM(liters) "
+                + "FROM waterings WHERE watered_on BETWEEN ? AND ? GROUP BY week ORDER BY week", from, to);
+    }
+
+    /** Liters per member in the period, most first. */
+    public List<Count> litersByMember(LocalDate from, LocalDate to) {
+        return periodCounts("SELECT m.name, SUM(w.liters) FROM waterings w JOIN members m ON m.id = w.member_id "
+                + "WHERE w.watered_on BETWEEN ? AND ? GROUP BY m.id, m.name ORDER BY SUM(w.liters) DESC, m.name", from, to);
+    }
+
+    /** Liters per tree in the period (label "#3 Apple - Park"), most first. */
+    public List<Count> litersByTree(LocalDate from, LocalDate to) {
+        return periodCounts("SELECT '#' || t.id || ' ' || t.species || ' - ' || t.location, SUM(w.liters) "
+                + "FROM waterings w JOIN trees t ON t.id = w.tree_id "
+                + "WHERE w.watered_on BETWEEN ? AND ? GROUP BY t.id ORDER BY SUM(w.liters) DESC, t.id", from, to);
+    }
+
+    private List<Count> periodCounts(String sql, LocalDate from, LocalDate to) {
+        List<Count> list = new ArrayList<>();
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(from));
+            ps.setDate(2, Date.valueOf(to));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(new Count(rs.getString(1), rs.getDouble(2)));
+            }
+        } catch (SQLException e) {
+            throw error("build the report", e);
+        }
+        return list;
+    }
+
+    /** True when some member already uses this email (checked before importing). */
+    public boolean emailExists(String email) {
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement("SELECT 1 FROM members WHERE email = ?")) {
+            ps.setString(1, email);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
+            throw error("check the email", e);
+        }
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private boolean deleteById(String sql, int id, String action) {
