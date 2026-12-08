@@ -29,6 +29,13 @@ import kg.ec.garden.model.Watering;
  */
 public class GardenDAO {
 
+    /** Used when db.properties is missing or has no such line. */
+    public static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/garden_registry";
+    public static final String DEFAULT_USER = "postgres";
+    public static final String DEFAULT_PASSWORD = "postgres";
+    /** Seconds to wait for PostgreSQL before saying it is not reachable. */
+    private static final int LOGIN_TIMEOUT_SECONDS = 5;
+
     private final String url;
     private final String user;
     private final String password;
@@ -54,9 +61,9 @@ public class GardenDAO {
             }
         }
         return new GardenDAO(
-                p.getProperty("db.url", "jdbc:postgresql://localhost:5432/garden_registry").strip(),
-                p.getProperty("db.user", "postgres").strip(),
-                p.getProperty("db.password", "postgres"));
+                p.getProperty("db.url", DEFAULT_URL).strip(),
+                p.getProperty("db.user", DEFAULT_USER).strip(),
+                p.getProperty("db.password", DEFAULT_PASSWORD));
     }
 
     public String getUrl() {
@@ -64,7 +71,7 @@ public class GardenDAO {
     }
 
     private Connection connect() throws SQLException {
-        DriverManager.setLoginTimeout(5); // don't wait long if PostgreSQL is not running
+        DriverManager.setLoginTimeout(LOGIN_TIMEOUT_SECONDS); // don't wait long if PostgreSQL is not running
         return DriverManager.getConnection(url, user, password);
     }
 
