@@ -7,9 +7,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import kg.ec.garden.db.GardenDAO;
 import kg.ec.garden.model.Member;
+import kg.ec.garden.model.Report;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
 
@@ -170,6 +172,133 @@ public class GardenService {
             return "\"" + value.replace("\"", "\"\"") + "\"";
         }
         return value;
+    }
+
+    // ------------------------------------------------------------------ reports
+
+    /** Longest period for one report: two years. */
+    public static final int MAX_REPORT_DAYS = 731;
+
+    /**
+     * Builds the watering report for the period from..to (both included).
+     *
+     * @throws ValidationException when a date is missing, "from" is after "to", or the period is too long
+     */
+    public Report report(LocalDate from, LocalDate to) {
+        if (from == null || to == null) throw new ValidationException("Choose both dates of the period.");
+        if (from.isAfter(to)) throw new ValidationException("\"From\" must be on or before \"To\".");
+        if (to.toEpochDay() - from.toEpochDay() + 1 > MAX_REPORT_DAYS) {
+            throw new ValidationException("The period can be at most two years.");
+        }
+        double[] t = dao.periodTotals(from, to);
+        return new Report(from, to, (int) t[0], t[1], (int) t[2], (int) t[3],
+                dao.litersByWeek(from, to), dao.litersByMember(from, to), dao.litersByTree(from, to));
+    }
+
+    /** Writes the report as a CSV file: a summary block, then liters per member and per tree. */
+    public void exportReport(Report r, Path file) {
+        if (r == null) throw new ValidationException("Build a report first.");
+        if (file == null) throw new ValidationException("Choose where to save the file.");
+        try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
+            w.write('\uFEFF');
+            w.write("Garden Registry - watering report\r\n");
+            w.write("Period," + r.from() + "," + r.to() + "\r\n");
+            w.write("Waterings," + r.waterings() + "\r\n");
+            w.write("Liters," + number(r.liters()) + "\r\n");
+            w.write("Liters per day," + number(Math.round(r.litersPerDay() * 10) / 10.0) + "\r\n");
+            w.write("Members who watered," + r.activeMembers() + "\r\n");
+            w.write("Trees watered," + r.wateredTrees() + "\r\n\r\n");
+            w.write("Member,Liters\r\n");
+            for (GardenDAO.Count c : r.byMember()) w.write(csv(c.label()) + "," + number(c.value()) + "\r\n");
+            w.write("\r\nTree,Liters\r\n");
+            for (GardenDAO.Count c : r.byTree()) w.write(csv(c.label()) + "," + number(c.value()) + "\r\n");
+        } catch (IOException e) {
+            throw new ValidationException("Could not save the file: " + e.getMessage());
+        }
+    }
+
+    /** 3.0 -> "3", 2.5 -> "2.5". */
+    static String number(double value) {
+        return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value);
+    }
+
+    // ------------------------------------------------------------------ import
+
+    /** Result of a CSV import: how many members were added, and one line of text per skipped row. */
+    public record ImportResult(int added, List<String> problems) {}
+
+    /** Most rows one import may have. */
+    public static final int MAX_IMPORT_ROWS = 1000;
+
+    /**
+     * Adds members from a CSV file with two columns: name,email (a header line "name,email" is allowed).
+     * Every row is checked like the form; a wrong row is skipped and explained, the others are still added.
+     */
+    public ImportResult importMembers(Path file) {
+        if (file == null) throw new ValidationException("Choose a CSV file.");
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new ValidationException("Could not read the file: " + e.getMessage());
+        }
+        if (lines.size() > MAX_IMPORT_ROWS + 1) throw new ValidationException("The file has more than " + MAX_IMPORT_ROWS + " rows.");
+        int added = 0;
+        List<String> problems = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            String line = i == 0 ? lines.get(i).replace("\uFEFF", "") : lines.get(i);
+            if (line.isBlank()) continue;
+            if (i == 0 && line.strip().toLowerCase().replace(" ", "").startsWith("name,email")) continue; // header
+            List<String> cells = parseCsvLine(line);
+            String where = "Line " + (i + 1) + ": ";
+            if (cells.size() != 2) {
+                problems.add(where + "needs exactly 2 values (name,email), found " + cells.size() + ".");
+                continue;
+            }
+            try {
+                String email = email(cells.get(1));
+                if (seen.contains(email) || dao.emailExists(email)) {
+                    problems.add(where + email + " is already used.");
+                    continue;
+                }
+                addMember(cells.get(0), email);
+                seen.add(email);
+                added++;
+            } catch (ValidationException e) {
+                problems.add(where + e.getMessage());
+            }
+        }
+        return new ImportResult(added, problems);
+    }
+
+    /** Splits one CSV line: commas separate values, "quoted, values" may contain commas and "" for a quote. */
+    static List<String> parseCsvLine(String line) {
+        List<String> cells = new ArrayList<>();
+        StringBuilder cell = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (quoted) {
+                if (ch == '"' && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    cell.append('"');
+                    i++;
+                } else if (ch == '"') {
+                    quoted = false;
+                } else {
+                    cell.append(ch);
+                }
+            } else if (ch == '"') {
+                quoted = true;
+            } else if (ch == ',' || ch == ';') { // Excel in some languages saves with ;
+                cells.add(cell.toString().strip());
+                cell.setLength(0);
+            } else {
+                cell.append(ch);
+            }
+        }
+        cells.add(cell.toString().strip());
+        return cells;
     }
 
     // ------------------------------------------------------------------ checks
