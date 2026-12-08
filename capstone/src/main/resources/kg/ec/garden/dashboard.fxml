@@ -31,6 +31,7 @@
     <HBox spacing="8">
         <Label text="Needs water (not watered for 7 days)" styleClass="section-title"/>
         <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Water selected tree" onAction="#onWater"/>
         <Button text="Refresh" onAction="#refresh"/>
     </HBox>
     <ListView fx:id="thirstyList" prefHeight="130" minHeight="90">

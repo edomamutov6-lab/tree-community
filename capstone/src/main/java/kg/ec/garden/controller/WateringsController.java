@@ -24,6 +24,21 @@ public class WateringsController {
     @FXML private TableView<Watering> table;
 
     private GardenService service;
+    private Runnable onSaved = () -> { };
+
+    /** Called after a watering is saved (the main window updates its reminder). */
+    void setOnSaved(Runnable action) {
+        onSaved = action;
+    }
+
+    /** Opens the form with this tree already chosen (from the Dashboard's "Needs water" list). */
+    void chooseTree(Tree tree) {
+        refresh();
+        treeBox.getItems().stream().filter(t -> t.getId() == tree.getId()).findFirst().ifPresent(treeBox::setValue);
+        datePicker.setValue(LocalDate.now());
+        Messages.ok(status, tree + " needs water. Choose who watered it and how many liters.");
+        memberBox.requestFocus();
+    }
 
     void init(GardenService service) {
         this.service = service;
@@ -33,7 +48,11 @@ public class WateringsController {
 
     void refresh() {
         try {
+            Tree chosen = treeBox.getValue();
             treeBox.setItems(FXCollections.observableArrayList(service.trees()));
+            if (chosen != null) {
+                treeBox.getItems().stream().filter(t -> t.getId() == chosen.getId()).findFirst().ifPresent(treeBox::setValue);
+            }
             memberBox.setItems(FXCollections.observableArrayList(service.members()));
             table.setItems(FXCollections.observableArrayList(service.waterings(null)));
         } catch (RuntimeException e) {
@@ -47,6 +66,7 @@ public class WateringsController {
             Messages.ok(status, "Watering of " + treeBox.getValue() + " saved.");
             litersField.clear();
             table.setItems(FXCollections.observableArrayList(service.waterings(null)));
+            onSaved.run();
         } catch (RuntimeException e) {
             Messages.show(status, e);
         }
