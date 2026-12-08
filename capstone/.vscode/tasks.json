@@ -1,0 +1,26 @@
+{
+    // Terminal > Run Task... : run the app or the tests without typing commands.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run Garden Registry",
+            "type": "shell",
+            "command": "mvn javafx:run",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run tests",
+            "type": "shell",
+            "command": "mvn clean verify",
+            "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Build runnable jar",
+            "type": "shell",
+            "command": "mvn clean package",
+            "problemMatcher": []
+        }
+    ]
+}
