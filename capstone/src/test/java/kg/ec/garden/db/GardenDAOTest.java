@@ -250,4 +250,33 @@ class GardenDAOTest {
         assertTrue(service.members().stream().anyMatch(m -> m.getName().equals("Bekzat, junior")));
         assertEquals(4, service.members().size());
     }
+
+    @Test void filterByMemberOnlyAndAllWaterings() {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        Member ann = service.addMember("Ann", "ann@mail.kg");
+        service.addTree("Apple", "Yard", LocalDate.now(), edo);
+        service.addTree("Pine", "Park", LocalDate.now(), ann);
+        service.addTree("Elm", "Gate", LocalDate.now(), ann);
+        assertEquals(2, service.searchTrees("", ann).size(), "empty text + member = that member's trees");
+        assertEquals(1, service.searchTrees("  ", edo).size(), "spaces count as empty text");
+
+        Tree pine = service.searchTrees("pine", null).get(0);
+        Tree elm = service.searchTrees("elm", null).get(0);
+        service.addWatering(pine, edo, LocalDate.now(), "1");
+        service.addWatering(elm, edo, LocalDate.now(), "2");
+        assertEquals(2, service.waterings(null).size(), "null tree = all waterings");
+        assertEquals(1, service.waterings(pine).size());
+        assertEquals(0, BigDecimal.ZERO.compareTo(service.totalLiters(service.searchTrees("apple", null).get(0))),
+                "never watered = 0 liters");
+    }
+
+    @Test void deletedTreeIsReportedAsNotFound() {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        service.addTree("Apple", "Yard", LocalDate.now(), edo);
+        Tree apple = service.trees().get(0);
+        service.deleteTree(apple);
+        kg.ec.garden.service.ValidationException e = assertThrows(kg.ec.garden.service.ValidationException.class,
+                () -> service.deleteTree(apple));
+        assertTrue(e.getMessage().contains("was not found"), e.getMessage());
+    }
 }
