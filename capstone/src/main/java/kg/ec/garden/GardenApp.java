@@ -18,6 +18,9 @@ import kg.ec.garden.service.GardenService;
  */
 public class GardenApp extends Application {
 
+    /** Window title. */
+    public static final String TITLE = "Garden Registry";
+
     @Override public void start(Stage stage) throws IOException {
         GardenDAO dao = GardenDAO.fromProperties();
         try {
@@ -33,7 +36,7 @@ public class GardenApp extends Application {
         MainController main = loader.getController();
         main.init(new GardenService(dao), dao.getUrl());
 
-        stage.setTitle("Garden Registry");
+        stage.setTitle(TITLE);
         stage.setScene(scene);
         stage.show();
     }
