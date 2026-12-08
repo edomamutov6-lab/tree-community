@@ -22,6 +22,7 @@ import javafx.animation.Timeline;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.geometry.Rectangle2D;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -34,6 +35,7 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import kg.ec.treecommunity.db.ChatDao;
@@ -55,6 +57,7 @@ import kg.ec.treecommunity.ui.NetGameView;
 import kg.ec.treecommunity.lan.LanRoom;
 import kg.ec.treecommunity.model.ChatHistory;
 import kg.ec.treecommunity.model.ConnectionInput;
+import kg.ec.treecommunity.model.DemoMode;
 import kg.ec.treecommunity.model.Contacts;
 import kg.ec.treecommunity.model.GameStats;
 import kg.ec.treecommunity.model.LegacyImport;
@@ -206,8 +209,13 @@ public final class TreeApp extends Application {
     // activity tab
     private ListView<String> log;
 
+    /** Set by "--demo=host" / "--demo=guest": sign in and connect automatically (see demo.ps1). */
+    private DemoMode demo;
+    private Timeline demoRetry;
+
     @Override public void start(Stage stage) {
         this.stage = stage;
+        demo = DemoMode.fromArgs(getParameters().getRaw());
         stage.setTitle(windowTitle());
         stage.focusedProperty().addListener((obs, was, focused) -> {
             if (focused) stopTitleBlink();
@@ -256,6 +264,7 @@ public final class TreeApp extends Application {
                     chatDao = new ChatDao(db);
                     gameResultDao = new GameResultDao(db);
                     profiles = new Profiles(profileDao);
+                    if (demo != null) { startDemo(); return; }
                     boolean none = profiles.names().isEmpty();
                     showSignIn(imported > 0 ? imported + " old profile(s) were moved into the database." : null, none);
                 });
@@ -265,6 +274,49 @@ public final class TreeApp extends Application {
         }, "tree-database");
         worker.setDaemon(true);
         worker.start();
+    }
+
+    // ---------------------------------------------------------------- demo mode
+
+    /** Demo: sign in to the ready-made profile and put the two windows side by side. */
+    private void startDemo() {
+        try {
+            Profiles.Profile p = demo.signIn(profiles);
+            Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+            stage.setX(screen.getMinX() + (demo == DemoMode.HOST ? 0 : screen.getWidth() / 2));
+            stage.setY(screen.getMinY());
+            signedIn(p);
+        } catch (IllegalArgumentException | DataAccessException e) {
+            demo = null; // fall back to the normal sign-in screen
+            showSignIn("Demo: " + e.getMessage(), false);
+        }
+    }
+
+    /** Demo: the host opens its garden, the guest keeps trying to join until the host is ready. */
+    private void autoConnect(Button host, Button join) {
+        DemoMode mode = demo;
+        demo = null; // only once: after "Leave" the start screen works as usual
+        if (mode == DemoMode.HOST) {
+            portField.setText(String.valueOf(DemoMode.PORT));
+            Platform.runLater(host::fire);
+            return;
+        }
+        try {
+            codeField.setText(DemoMode.hostProfile(profiles).roomCode());
+        } catch (IllegalArgumentException | DataAccessException e) {
+            addLog("Demo: " + e.getMessage());
+            return;
+        }
+        addressField.setText(DemoMode.ADDRESS);
+        portField.setText(String.valueOf(DemoMode.PORT));
+        if (demoRetry != null) demoRetry.stop();
+        demoRetry = new Timeline(new KeyFrame(Duration.seconds(1.5), e -> {
+            if (room != null) demoRetry.stop();
+            else if (!join.isDisabled()) join.fire();
+        }));
+        demoRetry.setCycleCount(40); // about one minute
+        Platform.runLater(join::fire);
+        demoRetry.play();
     }
 
     /** Saves the hosted garden; a database problem goes to the Activity tab instead of stopping the game. */
@@ -483,6 +535,7 @@ public final class TreeApp extends Application {
 
         host.setOnAction(e -> connect(true, status, host, join));
         join.setOnAction(e -> connect(false, status, host, join));
+        if (demo != null) autoConnect(host, join);
 
         VBox left = new VBox(12, profileRow, swatches, new Separator(), hostTitle, hostInfo, host,
                 new Separator(), joinTitle, fields, join, status);
