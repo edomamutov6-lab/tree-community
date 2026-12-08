@@ -1,17 +1,20 @@
 package kg.ec.garden.controller;
 
+import java.io.File;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import kg.ec.garden.model.Member;
+import javafx.stage.FileChooser;
 import kg.ec.garden.service.GardenService;
 
 /**
- * Members tab: add a member, or click a row to edit it; quick filter over the list; delete.
+ * Members tab: add a member, or click a row to edit it; quick filter over the list; delete; import from CSV.
  */
 public class MembersController {
 
@@ -102,6 +105,30 @@ public class MembersController {
             onClear();
             refresh();
             Messages.ok(status, "Member " + selected.getName() + " deleted.");
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+
+    /** Adds many members at once from a CSV file; wrong rows are listed, the good ones are added. */
+    @FXML private void onImport() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Import members");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV file", "*.csv", "*.txt"));
+        File file = chooser.showOpenDialog(table.getScene().getWindow());
+        if (file == null) return; // the user pressed Cancel
+        try {
+            GardenService.ImportResult result = service.importMembers(file.toPath());
+            refresh();
+            String text = result.added() + " member(s) imported from " + file.getName() + ".";
+            if (result.problems().isEmpty()) {
+                Messages.ok(status, text);
+            } else {
+                Messages.problem(status, text + " " + result.problems().size() + " row(s) skipped.");
+                Alert alert = new Alert(Alert.AlertType.WARNING, String.join("\n", result.problems()));
+                alert.setHeaderText(text + " These rows were skipped:");
+                alert.show();
+            }
         } catch (RuntimeException e) {
             Messages.show(status, e);
         }
