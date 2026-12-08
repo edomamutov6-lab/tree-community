@@ -53,3 +53,17 @@
 .chart-bar {
     -fx-bar-fill: #66bb6a;
 }
+
+/* watering reminder in the top bar */
+.reminder {
+    -fx-background-color: #fff3e0;
+    -fx-border-color: #ffb74d;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 4 8;
+}
+
+.reminder .label {
+    -fx-text-fill: #e65100;
+    -fx-font-weight: bold;
+}
