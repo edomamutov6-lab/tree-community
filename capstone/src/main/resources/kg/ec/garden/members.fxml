@@ -41,5 +41,9 @@
             <TableColumn text="Joined" prefWidth="120"><cellValueFactory><PropertyValueFactory property="joinedOn"/></cellValueFactory></TableColumn>
         </columns>
     </TableView>
-    <Button text="Delete selected member" onAction="#onDelete"/>
+    <HBox spacing="8">
+        <Button text="Delete selected member" onAction="#onDelete"/>
+        <Button text="Import from CSV..." onAction="#onImport"/>
+        <Label text="file with two columns: name,email" styleClass="hint" style="-fx-padding: 4 0 0 0;"/>
+    </HBox>
 </VBox>
