@@ -1,4 +1,4 @@
--- Optional demo data for Garden Registry. Run once on an empty database after the first start of the app:
+-- Optional demo data for Garden Registry: 5 members, 9 trees, 18 waterings. Run once on an empty database after the first start of the app:
 --   psql -U postgres -d garden_registry -f sample-data.sql
 -- Dates are counted back from today, so the Dashboard always shows a realistic picture.
 INSERT INTO members (name, email, joined_on) VALUES
