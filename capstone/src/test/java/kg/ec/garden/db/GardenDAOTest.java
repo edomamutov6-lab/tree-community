@@ -186,4 +186,68 @@ class GardenDAOTest {
         assertEquals(apple.getId() + ",Apple,\"Yard, \"\"north\"\" side\",2026-09-01,Edo,2.5", lines.get(1));
         assertThrows(kg.ec.garden.service.ValidationException.class, () -> service.exportCsv(List.of(), file));
     }
+
+    @Test void reportForAPeriod() {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        Member ann = service.addMember("Ann", "ann@mail.kg");
+        LocalDate today = LocalDate.now();
+        service.addTree("Apple", "Yard", today.minusDays(60), edo);
+        service.addTree("Pine", "Park", today.minusDays(60), ann);
+        Tree apple = service.searchTrees("apple", null).get(0);
+        Tree pine = service.searchTrees("pine", null).get(0);
+        service.addWatering(apple, edo, today.minusDays(40), "10"); // outside the last 30 days
+        service.addWatering(apple, ann, today.minusDays(3), "2.5");
+        service.addWatering(pine, ann, today.minusDays(2), "4");
+        service.addWatering(apple, edo, today, "1.5");
+
+        kg.ec.garden.model.Report r = service.report(today.minusDays(29), today);
+        assertEquals(30, r.days());
+        assertEquals(3, r.waterings());
+        assertEquals(8.0, r.liters(), 1e-9);
+        assertEquals(2, r.activeMembers());
+        assertEquals(2, r.wateredTrees());
+        assertEquals(List.of(new GardenDAO.Count("Ann", 6.5), new GardenDAO.Count("Edo", 1.5)), r.byMember());
+        assertEquals("#" + apple.getId() + " Apple - Yard", r.byTree().get(0).label(), "4 liters each: lower id first");
+        assertEquals(8.0, r.byWeek().stream().mapToDouble(GardenDAO.Count::value).sum(), 1e-9);
+
+        kg.ec.garden.model.Report all = service.report(today.minusDays(100), today);
+        assertEquals(18.0, all.liters(), 1e-9);
+        assertEquals(0, service.report(today.minusDays(500), today.minusDays(400)).waterings(), "empty period is fine");
+    }
+
+    @Test void exportReport(@TempDir Path dir) throws Exception {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        service.addTree("Apple", "Yard", LocalDate.now().minusDays(5), edo);
+        service.addWatering(service.trees().get(0), edo, LocalDate.now(), "2.5");
+        Path file = dir.resolve("report.csv");
+        service.exportReport(service.report(LocalDate.now().minusDays(6), LocalDate.now()), file);
+        String text = Files.readString(file);
+        assertTrue(text.contains("Waterings,1"), text);
+        assertTrue(text.contains("Liters,2.5"), text);
+        assertTrue(text.contains("Edo,2.5"), text);
+    }
+
+    @Test void importMembersFromCsv(@TempDir Path dir) throws Exception {
+        service.addMember("Edo", "edo@example.com");
+        Path file = dir.resolve("members.csv");
+        Files.writeString(file, String.join("\n",
+                "\uFEFFname,email",
+                "Aidana,aidana@example.com",
+                "\"Bekzat, junior\",bekzat@example.com",
+                "Dana,dana-at-example.com",
+                "Erlan,EDO@example.com",
+                "",
+                "Farida;farida@example.com",
+                "Gulnara,gulnara@example.com,extra",
+                "Aidana again,aidana@example.com"));
+        GardenService.ImportResult result = service.importMembers(file);
+        assertEquals(3, result.added(), result.problems().toString());
+        assertEquals(4, result.problems().size(), result.problems().toString());
+        assertTrue(result.problems().get(0).startsWith("Line 4: Email must look like"), result.problems().get(0));
+        assertTrue(result.problems().get(1).contains("already used"));
+        assertTrue(result.problems().get(2).contains("exactly 2 values"));
+        assertTrue(result.problems().get(3).startsWith("Line 9"));
+        assertTrue(service.members().stream().anyMatch(m -> m.getName().equals("Bekzat, junior")));
+        assertEquals(4, service.members().size());
+    }
 }
