@@ -97,6 +97,28 @@ class GardenServiceTest {
         assertMessage("Choose a CSV", () -> service.importMembers(null));
     }
 
+    @Test void requiredTextIsTrimmedAndLimited() {
+        assertEquals("Apple", GardenService.required("  Apple  ", "Species", 50));
+        assertEquals("x".repeat(50), GardenService.required("x".repeat(50), "Species", 50), "exactly the limit is fine");
+        assertMessage("Species is required", () -> GardenService.required("\t \n", "Species", 50));
+    }
+
+    @Test void datesMustBeRealisticallyInThePast() {
+        assertEquals(LocalDate.now(), GardenService.pastDate(LocalDate.now(), "Date"), "today is allowed");
+        assertMessage("too far in the past", () -> GardenService.pastDate(LocalDate.of(1899, 12, 31), "Date"));
+    }
+
+    @Test void numbersInReportsLookClean() {
+        assertEquals("3", GardenService.number(3.0));
+        assertEquals("2.5", GardenService.number(2.5));
+        assertEquals("0", GardenService.number(0));
+    }
+
+    @Test void emailsAreStoredInLowerCase() {
+        assertEquals("edo@mail.kg", GardenService.email("  Edo@Mail.KG "));
+        assertMessage("at most 100", () -> GardenService.email("a".repeat(95) + "@mail.kg"));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
