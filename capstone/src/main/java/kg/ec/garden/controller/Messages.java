@@ -8,16 +8,20 @@ import kg.ec.garden.service.ValidationException;
 /** Shows results and errors in the same way on every screen. */
 final class Messages {
 
+    /** Green for "done", red for a problem (same colors as garden.css). */
+    private static final String OK_STYLE = "-fx-text-fill: #2e7d32;";
+    private static final String PROBLEM_STYLE = "-fx-text-fill: #c62828;";
+
     private Messages() {
     }
 
     static void ok(Label status, String text) {
-        status.setStyle("-fx-text-fill: #2e7d32;");
+        status.setStyle(OK_STYLE);
         status.setText(text);
     }
 
     static void problem(Label status, String text) {
-        status.setStyle("-fx-text-fill: #c62828;");
+        status.setStyle(PROBLEM_STYLE);
         status.setText(text);
     }
 
