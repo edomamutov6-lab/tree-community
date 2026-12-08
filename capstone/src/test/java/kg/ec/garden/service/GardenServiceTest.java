@@ -77,6 +77,26 @@ class GardenServiceTest {
         assertEquals("\"the \"\"big\"\" one\"", GardenService.csv("the \"big\" one"));
     }
 
+    @Test void reportPeriodIsChecked() {
+        LocalDate today = LocalDate.now();
+        assertMessage("both dates", () -> service.report(null, today));
+        assertMessage("on or before", () -> service.report(today, today.minusDays(1)));
+        assertMessage("two years", () -> service.report(today.minusYears(3), today));
+        assertMessage("Build a report", () -> service.exportReport(null, java.nio.file.Path.of("x.csv")));
+    }
+
+    @Test void csvLinesAreSplitLikeExcel() {
+        assertEquals(java.util.List.of("Edo", "edo@mail.kg"), GardenService.parseCsvLine("Edo, edo@mail.kg"));
+        assertEquals(java.util.List.of("Bekzat, junior", "b@mail.kg"), GardenService.parseCsvLine("\"Bekzat, junior\",b@mail.kg"));
+        assertEquals(java.util.List.of("say \"hi\"", "x"), GardenService.parseCsvLine("\"say \"\"hi\"\"\",x"));
+        assertEquals(java.util.List.of("Edo", "edo@mail.kg"), GardenService.parseCsvLine("Edo;edo@mail.kg"));
+    }
+
+    @Test void missingImportFileIsExplained() {
+        assertMessage("Could not read", () -> service.importMembers(java.nio.file.Path.of("no-such-file.csv")));
+        assertMessage("Choose a CSV", () -> service.importMembers(null));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
