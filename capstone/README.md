@@ -89,7 +89,8 @@ PostgreSQL: members, trees, waterings
 3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar` (запускать из папки `capstone`, чтобы нашёлся `db.properties`).
 
 ## Тесты
-`mvn clean verify` — 23 теста:
+`mvn clean verify` — 33 теста:
+- `ModelTest` — классы модели (база не нужна);
 - `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта (база не нужна);
 - `GardenDAOTest` — настоящие запросы к PostgreSQL: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период, экспорт отчёта, импорт участников из CSV, повторный email, неверный пароль, выключенный сервер.
 
