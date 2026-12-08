@@ -5,6 +5,12 @@
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
+## Документация
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — слои, классы, как проходит одно действие
+- [docs/DATABASE.md](docs/DATABASE.md) — таблицы, столбцы, все SQL-запросы
+- [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) — чек-лист ручной проверки перед сдачей
+- [CHANGELOG.md](CHANGELOG.md) — что добавлялось в каждой версии
+
 ## Формы (вкладки окна)
 | Вкладка | Что делает |
 |---------|-----------|
@@ -78,8 +84,8 @@ PostgreSQL: members, trees, waterings
 
 ## Запуск
 Нужны JDK 21 (или новее) и Maven.
-1. VS Code → File → Open Folder → папка `capstone` (где `pom.xml` этого приложения).
-2. Запуск: `mvn javafx:run`
+1. VS Code → File → Open Folder → папка `capstone` (где `pom.xml` этого приложения). VS Code предложит поставить рекомендованные расширения — соглашайся.
+2. Запуск: `mvn javafx:run` или **Terminal → Run Task… → Run Garden Registry** (там же «Run tests» и «Build runnable jar»).
 3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar` (запускать из папки `capstone`, чтобы нашёлся `db.properties`).
 
 ## Тесты
