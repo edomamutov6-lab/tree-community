@@ -23,11 +23,7 @@ public class GardenApp extends Application {
         try {
             dao.createTables(); // also checks that the database is reachable
         } catch (DataException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage()
-                    + "\n\nDatabase: " + dao.getUrl()
-                    + "\nSettings: db.properties next to pom.xml (see README.md).");
-            alert.setHeaderText("Cannot open the database");
-            alert.showAndWait();
+            showDatabaseError(dao, e);
             Platform.exit();
             return;
         }
@@ -40,6 +36,15 @@ public class GardenApp extends Application {
         stage.setTitle("Garden Registry");
         stage.setScene(scene);
         stage.show();
+    }
+
+    /** Explains why the database can't be opened and where the settings are. */
+    private static void showDatabaseError(GardenDAO dao, DataException e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage()
+                + "\n\nDatabase: " + dao.getUrl()
+                + "\nSettings: db.properties next to pom.xml (see README.md).");
+        alert.setHeaderText("Cannot open the database");
+        alert.showAndWait();
     }
 
     public static void main(String[] args) {
