@@ -99,6 +99,10 @@ public class TreesController {
 
     @FXML private void onDelete() {
         Tree selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null && !Messages.confirm("Delete tree #" + selected.getId() + " (" + selected.getSpecies()
+                + ")?\nAll its waterings will be deleted too.")) {
+            return;
+        }
         try {
             service.deleteTree(selected);
             onClear();
