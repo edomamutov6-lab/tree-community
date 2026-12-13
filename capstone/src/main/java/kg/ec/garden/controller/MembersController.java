@@ -100,6 +100,9 @@ public class MembersController {
 
     @FXML private void onDelete() {
         Member selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null && !Messages.confirm("Delete member " + selected.getName() + "?")) {
+            return;
+        }
         try {
             service.deleteMember(selected);
             onClear();
