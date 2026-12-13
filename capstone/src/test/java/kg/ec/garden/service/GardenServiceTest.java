@@ -126,6 +126,12 @@ class GardenServiceTest {
         assertMessage("more than 0", () -> GardenService.liters("0.0"));
     }
 
+    @Test void csvExportNeedsTreesAndAFile() {
+        assertMessage("Nothing to export", () -> service.exportCsv(java.util.List.of(), java.nio.file.Path.of("x.csv")));
+        assertMessage("Nothing to export", () -> service.exportCsv(null, java.nio.file.Path.of("x.csv")));
+        assertMessage("Choose where", () -> service.exportCsv(java.util.List.of(apple), null));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
