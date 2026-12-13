@@ -132,6 +132,10 @@ class GardenServiceTest {
         assertMessage("Choose where", () -> service.exportCsv(java.util.List.of(apple), null));
     }
 
+    @Test void searchTextHasALimit() {
+        assertMessage("too long", () -> service.searchTrees("x".repeat(GardenService.MAX_LOCATION + 1), null));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
