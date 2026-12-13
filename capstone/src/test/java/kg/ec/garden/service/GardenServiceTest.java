@@ -119,6 +119,13 @@ class GardenServiceTest {
         assertMessage("at most 100", () -> GardenService.email("a".repeat(95) + "@mail.kg"));
     }
 
+    @Test void smallestAndLargestLitersAreAllowed() {
+        assertEquals(new BigDecimal("0.1"), GardenService.liters("0.1"));
+        assertEquals(new BigDecimal("0.1"), GardenService.liters("0,1"));
+        assertEquals(0, new BigDecimal("100").compareTo(GardenService.liters("100.0")), "100.0 is the same as 100");
+        assertMessage("more than 0", () -> GardenService.liters("0.0"));
+    }
+
     private static void assertMessage(String part, Runnable action) {
         ValidationException e = assertThrows(ValidationException.class, action::run);
         assertTrue(e.getMessage().contains(part), "\"" + e.getMessage() + "\" should contain \"" + part + "\"");
