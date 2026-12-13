@@ -1,6 +1,7 @@
 package kg.ec.garden.controller;
 
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import kg.ec.garden.db.DataException;
 import kg.ec.garden.service.ValidationException;
@@ -38,5 +39,17 @@ final class Messages {
         } else if (!(e instanceof ValidationException)) {
             throw e; // a bug, not a user mistake: let it show up while testing
         }
+    }
+
+    /**
+     * Asks "are you sure?" before something that can't be undone, like a delete.
+     *
+     * @param question what will happen, in one or two sentences
+     * @return true only when the user pressed OK
+     */
+    static boolean confirm(String question) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.OK, ButtonType.CANCEL);
+        alert.setHeaderText("Please confirm");
+        return alert.showAndWait().filter(ButtonType.OK::equals).isPresent();
     }
 }
