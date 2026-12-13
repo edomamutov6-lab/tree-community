@@ -13,12 +13,14 @@
 - [ ] Клик по строке → поля заполнены, «Save changes» активна.
 - [ ] Фильтр «ur» → видны только подходящие, счётчик «2 of 5».
 - [ ] Import from CSV… → `members-import-example.csv` → 2 добавлены, 2 пропущены с причиной.
+- [ ] Delete selected member → окно «Please confirm»; Cancel → участник остался.
 - [ ] Удалить участника с деревьями → «Delete those first.»
 
 ## Trees
 - [ ] Без «Planted by» → «Choose who planted the tree.»
 - [ ] Дата в будущем → «can't be in the future.»
 - [ ] Изменить дату посадки позже первого полива → понятная ошибка.
+- [ ] Delete selected tree → окно говорит, что поливы удалятся тоже; OK → дерево и его поливы исчезли.
 
 ## Waterings
 - [ ] Литры `two` → «Liters must be a number…»; `0` → «more than 0»; `2,5` → сохранено.
