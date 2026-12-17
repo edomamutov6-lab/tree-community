@@ -216,6 +216,17 @@ class GardenDAOTest {
         assertEquals(0, service.report(today.minusDays(500), today.minusDays(400)).waterings(), "empty period is fine");
     }
 
+    @Test void weeksInTheReportStartOnMonday() {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        service.addTree("Apple", "Yard", LocalDate.of(2026, 1, 1), edo);
+        Tree apple = service.trees().get(0);
+        service.addWatering(apple, edo, LocalDate.of(2026, 12, 6), "1"); // Sunday
+        service.addWatering(apple, edo, LocalDate.of(2026, 12, 7), "2"); // Monday
+        service.addWatering(apple, edo, LocalDate.of(2026, 12, 13), "3"); // Sunday
+        assertEquals(List.of(new GardenDAO.Count("2026-11-30", 1), new GardenDAO.Count("2026-12-07", 5)),
+                dao.litersByWeek(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 12, 15)));
+    }
+
     @Test void exportReport(@TempDir Path dir) throws Exception {
         Member edo = service.addMember("Edo", "edo@mail.kg");
         service.addTree("Apple", "Yard", LocalDate.now().minusDays(5), edo);
