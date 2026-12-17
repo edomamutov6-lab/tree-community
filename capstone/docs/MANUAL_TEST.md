@@ -4,7 +4,7 @@
 
 ## Запуск
 - [ ] `mvn javafx:run` открывает окно «Garden Registry», внизу «Connected to ...».
-- [ ] Неверный пароль в `db.properties` → окно «Cannot open the database» с понятной причиной.
+- [ ] Файл базы испорчен (например, в `garden.db` записан текст) → окно «Cannot open the database» с понятной причиной.
 
 ## Members
 - [ ] Пустое имя → «Name is required.»
