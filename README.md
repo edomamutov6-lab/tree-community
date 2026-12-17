@@ -1,8 +1,17 @@
 # Tree Community
 
-Версия 0.8. Пакеты Java: `kg.ec.treecommunity`. Один Maven-модуль: JavaFX (интерфейс) + PostgreSQL через JDBC (хранение данных). Интернет не нужен.
+> ## Capstone Project «Programming Java» → папка [`capstone/`](capstone/README.md)
+> **Garden Registry** — Java 25 + JavaFX (FXML) + SQLite (JDBC): участники садового сообщества, деревья и поливы.
+>
+> **Как запустить:** нужны JDK 25 и Maven 3.9+. Затем `cd capstone` и `mvn javafx:run` — база (`garden.db`) создастся сама в `%USERPROFILE%\.garden-registry`. Тесты: `mvn clean verify`.
+>
+> Подробно: [capstone/README.md](capstone/README.md) · требования задания и их состояние: [capstone/docs/REQUIREMENTS.md](capstone/docs/REQUIREMENTS.md)
 
-> **Для сдачи Capstone Project** сделано отдельное простое приложение строго по заданию — папка [`capstone/`](capstone/README.md) (Garden Registry: FXML, 3 таблицы, один DAO, 4 формы). Ниже описана сама игра Tree Community: она тоже хранит данные в PostgreSQL, но больше и сложнее, чем требует задание.
+---
+
+Дальше описана **дополнительная** часть репозитория — сетевая игра Tree Community (в сдачу не входит).
+
+Версия 0.8. Пакеты Java: `kg.ec.treecommunity`. Один Maven-модуль: JavaFX (интерфейс) + PostgreSQL через JDBC (хранение данных). Интернет не нужен.
 
 ## Что умеет
 - **Профиль**: при первом запуске создай профиль — имя, пароль и цвет своего цветка (6 цветов). Пароль хранится в базе только в виде хеша (PBKDF2). На одном компьютере может быть несколько профилей. Цвет можно поменять кнопкой **Change color**.
