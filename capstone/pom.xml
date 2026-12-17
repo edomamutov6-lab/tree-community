@@ -69,6 +69,8 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <mainClass>kg.ec.garden.Launcher</mainClass>
+                                    <!-- JavaFX and SQLite load native code; Java 25 warns about it unless this is allowed -->
+                                    <manifestEntries><Enable-Native-Access>ALL-UNNAMED</Enable-Native-Access></manifestEntries>
                                 </transformer>
                             </transformers>
                         </configuration>
