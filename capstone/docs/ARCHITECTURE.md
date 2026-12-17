@@ -13,7 +13,7 @@
 2. `MembersController.onAdd()` берёт текст из полей и вызывает `service.addMember(name, email)`.
 3. `GardenService.addMember` проверяет имя и email. Если ошибка — `ValidationException("Email must look like name@example.com.")`.
 4. Если всё верно — `GardenDAO.addMember` выполняет `INSERT INTO members (name, email) VALUES (?, ?) RETURNING id`.
-5. Если email уже есть, PostgreSQL отвечает кодом `23505`, DAO превращает его в `DataException("... This email is already used by another member.")`.
+5. Если email уже есть, SQLite отвечает кодом `SQLITE_CONSTRAINT_UNIQUE`, DAO превращает его в `DataException("... This email is already used by another member.")`.
 6. Контроллер ловит исключение и показывает текст красным под формой (`Messages.show`), а ошибку базы — ещё и окном.
 
 ## Файлы FXML и контроллеры
