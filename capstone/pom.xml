@@ -39,7 +39,10 @@
             <!-- mvn javafx:run starts the app -->
             <plugin>
                 <groupId>org.openjfx</groupId><artifactId>javafx-maven-plugin</artifactId><version>0.0.8</version>
-                <configuration><mainClass>kg.ec.garden.GardenApp</mainClass></configuration>
+                <configuration>
+                    <mainClass>kg.ec.garden.GardenApp</mainClass>
+                    <options><option>--enable-native-access=javafx.graphics,ALL-UNNAMED</option></options>
+                </configuration>
             </plugin>
             <!-- mvn package also builds target/garden-registry-app.jar (JavaFX and the driver inside): java -jar target/garden-registry-app.jar -->
             <plugin>
