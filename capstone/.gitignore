@@ -1,2 +1,6 @@
 target/
-db.properties
+# database files and backups never go to GitHub
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
