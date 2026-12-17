@@ -8,46 +8,29 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
 import kg.ec.garden.service.GardenService;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Tests against a real PostgreSQL database "garden_registry_test" (emptied before each test).
- * Without PostgreSQL these tests are skipped. Other settings: -Dtest.db.url=... -Dtest.db.password=...
+ * Tests against a real SQLite database: a new empty file in a temporary folder for every test.
+ * No server or password is needed, so these tests always run.
  */
 class GardenDAOTest {
 
-    private static final String URL = System.getProperty("test.db.url", "jdbc:postgresql://localhost:5432/garden_registry_test");
-    private static final String USER = System.getProperty("test.db.user", "postgres");
-    private static final String PASSWORD = System.getProperty("test.db.password", "postgres");
-
+    @TempDir Path folder;
     private GardenDAO dao;
     private GardenService service;
 
     @BeforeEach void emptyDatabase() {
-        dao = new GardenDAO(URL, USER, PASSWORD);
-        try {
-            dao.createTables();
-        } catch (DataException e) {
-            Assumptions.abort("No test database: " + e.getMessage());
-        }
-        try (Connection c = DriverManager.getConnection(URL, USER, PASSWORD); Statement st = c.createStatement()) {
-            st.execute("TRUNCATE waterings, trees, members RESTART IDENTITY");
-        } catch (SQLException e) {
-            throw new IllegalStateException(e);
-        }
+        dao = new GardenDAO(folder.resolve("test.db"));
+        dao.createTables();
         service = new GardenService(dao);
     }
 
@@ -122,13 +105,31 @@ class GardenDAOTest {
         assertEquals(1, service.members().size());
     }
 
-    @Test void wrongPasswordAndStoppedServerGiveClearMessages() {
-        DataException wrong = assertThrows(DataException.class,
-                () -> new GardenDAO(URL, USER, "wrong-password").getAllMembers());
-        assertTrue(wrong.getMessage().contains("user name or password"), wrong.getMessage());
-        DataException down = assertThrows(DataException.class,
-                () -> new GardenDAO("jdbc:postgresql://127.0.0.1:1/x", USER, PASSWORD).getAllMembers());
-        assertTrue(down.getMessage().contains("not reachable"), down.getMessage());
+    @Test void missingFolderAndDamagedFileGiveClearMessages() throws Exception {
+        DataException missing = assertThrows(DataException.class,
+                () -> new GardenDAO(folder.resolve("no-such-folder").resolve("x.db")).getAllMembers());
+        assertTrue(missing.getMessage().contains("can't be opened"), missing.getMessage());
+        Path notADatabase = folder.resolve("notes.db");
+        Files.writeString(notADatabase, "this is a text file, not a database ".repeat(200));
+        DataException damaged = assertThrows(DataException.class, () -> new GardenDAO(notADatabase).getAllMembers());
+        assertTrue(damaged.getMessage().contains("damaged"), damaged.getMessage());
+    }
+
+    @Test void databaseFileLivesInTheHomeFolder() {
+        String oldHome = System.getProperty("user.home");
+        String oldChoice = System.getProperty("garden.db");
+        System.setProperty("user.home", folder.toString()); // a pretend home folder
+        System.clearProperty("garden.db");
+        try {
+            GardenDAO home = GardenDAO.inHomeFolder();
+            assertEquals(folder.resolve(GardenDAO.FOLDER).resolve(GardenDAO.FILE_NAME), home.getFile());
+            assertTrue(Files.isDirectory(folder.resolve(GardenDAO.FOLDER)), "the folder is created");
+            home.createTables();
+            assertTrue(Files.isRegularFile(home.getFile()), "the file is created on the first connection");
+        } finally {
+            System.setProperty("user.home", oldHome);
+            if (oldChoice != null) System.setProperty("garden.db", oldChoice);
+        }
     }
 
     @Test void editMemberAndTree() {
