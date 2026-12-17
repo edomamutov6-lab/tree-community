@@ -11,8 +11,8 @@
     <description>Capstone Project "Programming Java": JavaFX + FXML + PostgreSQL (JDBC) - members, trees and waterings.</description>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.release>21</maven.compiler.release>
-        <javafx.version>21.0.2</javafx.version>
+        <maven.compiler.release>25</maven.compiler.release>
+        <javafx.version>25.0.5</javafx.version>
     </properties>
     <dependencies>
         <dependency>
