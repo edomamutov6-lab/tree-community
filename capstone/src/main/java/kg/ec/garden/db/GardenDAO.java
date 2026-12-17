@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -21,58 +20,60 @@ import java.util.Properties;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
+import org.sqlite.SQLiteErrorCode;
+import org.sqlite.SQLiteException;
 
 /**
- * The only class that talks to PostgreSQL. It holds the connection settings and every JDBC query.
+ * The only class that talks to the database: a SQLite file (by default {@code garden.db} in the
+ * folder {@code .garden-registry} in the user's home folder). It holds every JDBC query.
  * All queries are parameterized (PreparedStatement with ?), so user input is never put into SQL text.
  * Each method opens a connection and closes it with try-with-resources.
  */
 public class GardenDAO {
 
-    /** Used when db.properties is missing or has no such line. */
-    public static final String DEFAULT_URL = "jdbc:postgresql://localhost:5432/garden_registry";
-    public static final String DEFAULT_USER = "postgres";
-    public static final String DEFAULT_PASSWORD = "postgres";
-    /** Seconds to wait for PostgreSQL before saying it is not reachable. */
-    private static final int LOGIN_TIMEOUT_SECONDS = 5;
+    /** Folder in the user's home folder where the database file is kept. */
+    public static final String FOLDER = ".garden-registry";
+    /** Name of the database file in that folder. */
+    public static final String FILE_NAME = "garden.db";
+    /** Seconds to wait when another connection is writing, before saying the database is busy. */
+    private static final int BUSY_TIMEOUT_MILLIS = 5000;
 
-    private final String url;
-    private final String user;
-    private final String password;
+    private final Path file;
 
-    public GardenDAO(String url, String user, String password) {
-        this.url = url;
-        this.user = user;
-        this.password = password;
+    /** Uses this database file. It is created on the first connection if the folder exists. */
+    public GardenDAO(Path file) {
+        this.file = file;
     }
 
     /**
-     * Reads the settings from db.properties in the folder the app was started from.
-     * Without that file: localhost:5432, database garden_registry, user and password "postgres".
+     * The database file in the user's home folder: ~/.garden-registry/garden.db
+     * (on Windows C:\Users\NAME\.garden-registry\garden.db). The folder is created when it is missing.
+     * Another file can be chosen with -Dgarden.db=PATH, for example for a demo.
      */
-    public static GardenDAO fromProperties() {
-        Properties p = new Properties();
-        Path file = Path.of("db.properties");
-        if (Files.isRegularFile(file)) {
-            try (Reader r = Files.newBufferedReader(file)) {
-                p.load(r);
-            } catch (IOException e) {
-                throw new DataException("Could not read db.properties: " + e.getMessage(), e);
-            }
+    public static GardenDAO inHomeFolder() {
+        String chosen = System.getProperty("garden.db");
+        Path file = chosen != null && !chosen.isBlank()
+                ? Path.of(chosen.strip())
+                : Path.of(System.getProperty("user.home"), FOLDER, FILE_NAME);
+        Path folder = file.toAbsolutePath().getParent();
+        try {
+            Files.createDirectories(folder);
+        } catch (IOException e) {
+            throw new DataException("Could not create the folder " + folder + ": " + e.getMessage(), e);
         }
-        return new GardenDAO(
-                p.getProperty("db.url", DEFAULT_URL).strip(),
-                p.getProperty("db.user", DEFAULT_USER).strip(),
-                p.getProperty("db.password", DEFAULT_PASSWORD));
+        return new GardenDAO(file);
     }
 
-    public String getUrl() {
-        return url;
+    /** Where the database file is, for the status line of the window. */
+    public Path getFile() {
+        return file;
     }
 
     private Connection connect() throws SQLException {
-        DriverManager.setLoginTimeout(LOGIN_TIMEOUT_SECONDS); // don't wait long if PostgreSQL is not running
-        return DriverManager.getConnection(url, user, password);
+        Properties p = new Properties();
+        p.setProperty("foreign_keys", "true"); // SQLite checks REFERENCES only when this is on
+        p.setProperty("busy_timeout", String.valueOf(BUSY_TIMEOUT_MILLIS));
+        return DriverManager.getConnection("jdbc:sqlite:" + file.toAbsolutePath(), p);
     }
 
     // ------------------------------------------------------------------ set-up
@@ -122,7 +123,7 @@ public class GardenDAO {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(new Member(rs.getInt("id"), rs.getString("name"), rs.getString("email"),
-                        rs.getDate("joined_on").toLocalDate()));
+                        date(rs.getString("joined_on"))));
             }
         } catch (SQLException e) {
             throw error("load the members", e);
@@ -142,7 +143,7 @@ public class GardenDAO {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, species);
             ps.setString(2, location);
-            ps.setDate(3, Date.valueOf(plantedOn));
+            ps.setString(3, text(plantedOn));
             ps.setInt(4, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
@@ -165,7 +166,7 @@ public class GardenDAO {
     public List<Tree> searchTrees(String text, int memberId) {
         String sql = "SELECT t.id, t.species, t.location, t.planted_on, t.member_id, m.name "
                 + "FROM trees t JOIN members m ON m.id = t.member_id "
-                + "WHERE (lower(t.species) LIKE ? OR lower(t.location) LIKE ?) AND (? = 0 OR t.member_id = ?) "
+                + "WHERE (lower(t.species) LIKE ? ESCAPE '\\' OR lower(t.location) LIKE ? ESCAPE '\\') AND (? = 0 OR t.member_id = ?) "
                 + "ORDER BY t.planted_on DESC, t.id DESC";
         String pattern = "%" + text.toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         List<Tree> list = new ArrayList<>();
@@ -177,7 +178,7 @@ public class GardenDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Tree(rs.getInt(1), rs.getString(2), rs.getString(3),
-                            rs.getDate(4).toLocalDate(), rs.getInt(5), rs.getString(6)));
+                            date(rs.getString(4)), rs.getInt(5), rs.getString(6)));
                 }
             }
         } catch (SQLException e) {
@@ -198,7 +199,7 @@ public class GardenDAO {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, treeId);
             ps.setInt(2, memberId);
-            ps.setDate(3, Date.valueOf(wateredOn));
+            ps.setString(3, text(wateredOn));
             ps.setBigDecimal(4, liters);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
@@ -221,7 +222,7 @@ public class GardenDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Watering(rs.getInt(1), rs.getInt(2), "#" + rs.getInt(2) + " " + rs.getString(3),
-                            rs.getInt(4), rs.getString(5), rs.getDate(6).toLocalDate(), rs.getBigDecimal(7)));
+                            rs.getInt(4), rs.getString(5), date(rs.getString(6)), rs.getBigDecimal(7)));
                 }
             }
         } catch (SQLException e) {
@@ -265,7 +266,7 @@ public class GardenDAO {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, species);
             ps.setString(2, location);
-            ps.setDate(3, Date.valueOf(plantedOn));
+            ps.setString(3, text(plantedOn));
             ps.setInt(4, memberId);
             ps.setInt(5, id);
             return ps.executeUpdate() > 0;
@@ -281,8 +282,8 @@ public class GardenDAO {
             ps.setInt(1, treeId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                Date d = rs.getDate(1);
-                return d == null ? null : d.toLocalDate();
+                String first = rs.getString(1);
+                return first == null ? null : date(first);
             }
         } catch (SQLException e) {
             throw error("check the waterings", e);
@@ -327,11 +328,11 @@ public class GardenDAO {
                 + "ORDER BY COALESCE(MAX(w.watered_on), t.planted_on), t.id";
         List<Tree> list = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setDate(1, Date.valueOf(LocalDate.now().minusDays(days)));
+            ps.setString(1, text(LocalDate.now().minusDays(days)));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Tree(rs.getInt(1), rs.getString(2), rs.getString(3),
-                            rs.getDate(4).toLocalDate(), rs.getInt(5), rs.getString(6)));
+                            date(rs.getString(4)), rs.getInt(5), rs.getString(6)));
                 }
             }
         } catch (SQLException e) {
@@ -357,8 +358,8 @@ public class GardenDAO {
         String sql = "SELECT COUNT(*), COALESCE(SUM(liters), 0), COUNT(DISTINCT member_id), COUNT(DISTINCT tree_id) "
                 + "FROM waterings WHERE watered_on BETWEEN ? AND ?";
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setDate(1, Date.valueOf(from));
-            ps.setDate(2, Date.valueOf(to));
+            ps.setString(1, text(from));
+            ps.setString(2, text(to));
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return new double[] {rs.getLong(1), rs.getDouble(2), rs.getLong(3), rs.getLong(4)};
@@ -370,7 +371,7 @@ public class GardenDAO {
 
     /** Liters per week (label = Monday of the week, yyyy-mm-dd), oldest week first. */
     public List<Count> litersByWeek(LocalDate from, LocalDate to) {
-        return periodCounts("SELECT to_char(date_trunc('week', watered_on), 'YYYY-MM-DD') AS week, SUM(liters) "
+        return periodCounts("SELECT date(watered_on, 'weekday 0', '-6 days') AS week, SUM(liters) "
                 + "FROM waterings WHERE watered_on BETWEEN ? AND ? GROUP BY week ORDER BY week", from, to);
     }
 
@@ -390,8 +391,8 @@ public class GardenDAO {
     private List<Count> periodCounts(String sql, LocalDate from, LocalDate to) {
         List<Count> list = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setDate(1, Date.valueOf(from));
-            ps.setDate(2, Date.valueOf(to));
+            ps.setString(1, text(from));
+            ps.setString(2, text(to));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) list.add(new Count(rs.getString(1), rs.getDouble(2)));
             }
@@ -415,6 +416,15 @@ public class GardenDAO {
 
     // ------------------------------------------------------------------ helpers
 
+    /** SQLite has no DATE type: dates are kept as text yyyy-mm-dd, which also sorts and compares correctly. */
+    private static String text(LocalDate date) {
+        return date.toString();
+    }
+
+    private static LocalDate date(String text) {
+        return LocalDate.parse(text);
+    }
+
     private boolean deleteById(String sql, int id, String action) {
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -425,23 +435,25 @@ public class GardenDAO {
     }
 
     /**
-     * Turns an SQLException into a sentence for the user. SQLState codes:
-     * https://www.postgresql.org/docs/current/errcodes-appendix.html
+     * Turns an SQLException into a sentence for the user. SQLite result codes:
+     * https://www.sqlite.org/rescode.html (the driver gives them as {@link SQLiteErrorCode}).
      */
     static DataException error(String action, SQLException e) {
-        String state = e.getSQLState() == null ? "" : e.getSQLState();
+        SQLiteErrorCode code = e instanceof SQLiteException se ? se.getResultCode() : null;
         String reason;
-        if (state.startsWith("08")) {
-            reason = "PostgreSQL is not reachable. Is it running? Check db.url in db.properties.";
+        if (code == null) {
+            reason = e.getMessage();
         } else {
-            reason = switch (state) {
-                case "28P01", "28000" -> "PostgreSQL rejected the user name or password. Check db.properties.";
-                case "3D000" -> "The database does not exist. Create it: CREATE DATABASE garden_registry;";
-                case "23505" -> "This email is already used by another member.";
-                case "23503" -> action.startsWith("delete")
+            reason = switch (code) {
+                case SQLITE_CONSTRAINT_UNIQUE, SQLITE_CONSTRAINT_PRIMARYKEY -> "This email is already used by another member.";
+                case SQLITE_CONSTRAINT_FOREIGNKEY -> action.startsWith("delete")
                         ? "It is still used by other records (for example a member who planted trees). Delete those first."
                         : "The selected member or tree no longer exists. Refresh the list and try again.";
-                case "23514", "22001", "22003" -> "A value is too long or out of range.";
+                case SQLITE_CONSTRAINT_CHECK, SQLITE_CONSTRAINT_NOTNULL, SQLITE_TOOBIG -> "A value is too long or out of range.";
+                case SQLITE_CANTOPEN -> "The database file can't be opened. Check that its folder exists and you may write there.";
+                case SQLITE_BUSY, SQLITE_LOCKED -> "The database is busy. Is Garden Registry open twice? Close the other window.";
+                case SQLITE_NOTADB, SQLITE_CORRUPT -> "The database file is damaged or is not a Garden Registry database. Restore a backup.";
+                case SQLITE_READONLY -> "The database file is read-only. Check its permissions.";
                 default -> e.getMessage();
             };
         }

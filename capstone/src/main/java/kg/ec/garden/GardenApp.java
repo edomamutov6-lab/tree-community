@@ -14,7 +14,7 @@ import kg.ec.garden.service.GardenService;
 
 /**
  * Garden Registry: members of a garden community, the trees they plant and every watering.
- * Layers: FXML screens + controllers (UI) -> GardenService (checks input) -> GardenDAO (JDBC) -> PostgreSQL.
+ * Layers: FXML screens + controllers (UI) -> GardenService (checks input) -> GardenDAO (JDBC) -> SQLite file.
  */
 public class GardenApp extends Application {
 
@@ -22,11 +22,12 @@ public class GardenApp extends Application {
     public static final String TITLE = "Garden Registry";
 
     @Override public void start(Stage stage) throws IOException {
-        GardenDAO dao = GardenDAO.fromProperties();
+        GardenDAO dao;
         try {
-            dao.createTables(); // also checks that the database is reachable
+            dao = GardenDAO.inHomeFolder();
+            dao.createTables(); // also checks that the database file can be opened
         } catch (DataException e) {
-            showDatabaseError(dao, e);
+            showDatabaseError(e);
             Platform.exit();
             return;
         }
@@ -34,7 +35,7 @@ public class GardenApp extends Application {
         FXMLLoader loader = new FXMLLoader(GardenApp.class.getResource("main.fxml"));
         Scene scene = new Scene(loader.load());
         MainController main = loader.getController();
-        main.init(new GardenService(dao), dao.getUrl());
+        main.init(new GardenService(dao), dao.getFile().toAbsolutePath().toString());
 
         stage.setTitle(TITLE);
         stage.setScene(scene);
@@ -42,10 +43,9 @@ public class GardenApp extends Application {
     }
 
     /** Explains why the database can't be opened and where the settings are. */
-    private static void showDatabaseError(GardenDAO dao, DataException e) {
+    private static void showDatabaseError(DataException e) {
         Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage()
-                + "\n\nDatabase: " + dao.getUrl()
-                + "\nSettings: db.properties next to pom.xml (see README.md).");
+                + "\n\nThe database file is kept in the folder " + GardenDAO.FOLDER + " in your home folder (see README.md).");
         alert.setHeaderText("Cannot open the database");
         alert.showAndWait();
     }

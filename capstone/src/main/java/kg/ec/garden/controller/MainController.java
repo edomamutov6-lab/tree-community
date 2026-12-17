@@ -30,7 +30,7 @@ public class MainController {
     @FXML private SearchController searchController;
     @FXML private ReportsController reportsController;
 
-    public void init(GardenService service, String databaseUrl) {
+    public void init(GardenService service, String databaseFile) {
         this.service = service;
         // "Water selected tree" on the Dashboard opens the Waterings form with that tree chosen
         dashboardController.setOnWater(tree -> {
@@ -44,7 +44,7 @@ public class MainController {
         wateringsController.init(service);
         searchController.init(service);
         reportsController.init(service);
-        connection.setText("Connected to " + databaseUrl);
+        connection.setText("Database: " + databaseFile);
 
         // a tab shows fresh data every time it is opened (e.g. a member added in another tab)
         tabs.getSelectionModel().selectedItemProperty().addListener((obs, old, now) -> {

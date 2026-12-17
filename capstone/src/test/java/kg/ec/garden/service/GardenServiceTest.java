@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Input checks. These need no database: wrong input is stopped before the DAO is used
- * (the DAO here points to a server that does not exist, so any database call would fail).
+ * (the DAO here points to a file in a folder that does not exist, so any database call would fail).
  */
 class GardenServiceTest {
 
-    private final GardenService service = new GardenService(new GardenDAO("jdbc:postgresql://127.0.0.1:1/none", "x", "x"));
+    private final GardenService service = new GardenService(new GardenDAO(java.nio.file.Path.of("no-such-folder", "none.db")));
     private final Member edo = new Member(1, "Edo", "edo@mail.kg", LocalDate.now());
     private final Tree apple = new Tree(1, "Apple", "Yard", LocalDate.of(2026, 5, 1), 1, "Edo");
 
