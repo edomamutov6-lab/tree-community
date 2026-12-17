@@ -1,32 +1,38 @@
 # База данных Garden Registry
 
-PostgreSQL, 3 таблицы. Скрипт: `src/main/resources/kg/ec/garden/schema.sql` (приложение запускает его само).
+SQLite, 3 таблицы, один файл: `%USERPROFILE%\.garden-registry\garden.db` (на Windows `C:\Users\ИМЯ\.garden-registry\garden.db`).
+Скрипт: `src/main/resources/kg/ec/garden/schema.sql` (приложение запускает его само при каждом старте, `IF NOT EXISTS` ничего не удаляет).
+Другой файл можно выбрать при запуске: `java -Dgarden.db=путь\к\файлу.db -jar garden-registry-app.jar`.
+
+В SQLite нет типа DATE, поэтому даты хранятся как текст `yyyy-mm-dd` — так они правильно сортируются и сравниваются.
+SQLite не проверяет длину `VARCHAR`, поэтому ограничения длины записаны как `CHECK`.
+Внешние ключи SQLite проверяет только с `PRAGMA foreign_keys = ON` — DAO включает это для каждого соединения.
 
 ## members — участники
 | Столбец | Тип | Правило |
 |---------|-----|---------|
-| id | SERIAL | первичный ключ |
-| name | VARCHAR(50) | обязательно |
-| email | VARCHAR(100) | обязательно, UNIQUE |
-| joined_on | DATE | по умолчанию сегодня |
+| id | INTEGER | первичный ключ, AUTOINCREMENT |
+| name | TEXT | обязательно, 1–50 символов (CHECK) |
+| email | TEXT | обязательно, UNIQUE, до 100 символов |
+| joined_on | TEXT | по умолчанию сегодня: `date('now', 'localtime')` |
 
 ## trees — деревья
 | Столбец | Тип | Правило |
 |---------|-----|---------|
-| id | SERIAL | первичный ключ |
-| species | VARCHAR(50) | обязательно |
-| location | VARCHAR(100) | обязательно |
-| planted_on | DATE | обязательно |
+| id | INTEGER | первичный ключ, AUTOINCREMENT |
+| species | TEXT | обязательно, 1–50 символов |
+| location | TEXT | обязательно, 1–100 символов |
+| planted_on | TEXT | обязательно, `yyyy-mm-dd` |
 | member_id | INTEGER | FK → members(id): кто посадил |
 
 ## waterings — поливы
 | Столбец | Тип | Правило |
 |---------|-----|---------|
-| id | SERIAL | первичный ключ |
+| id | INTEGER | первичный ключ, AUTOINCREMENT |
 | tree_id | INTEGER | FK → trees(id), ON DELETE CASCADE |
 | member_id | INTEGER | FK → members(id): кто полил |
-| watered_on | DATE | обязательно |
-| liters | NUMERIC(5,1) | CHECK (liters > 0) |
+| watered_on | TEXT | обязательно, `yyyy-mm-dd` |
+| liters | REAL | CHECK (liters > 0 AND liters <= 100) |
 
 ## Запросы (все в `GardenDAO`, все с параметрами `?`)
 | Метод | SQL |
@@ -36,17 +42,31 @@ PostgreSQL, 3 таблицы. Скрипт: `src/main/resources/kg/ec/garden/sch
 | `updateMember` | `UPDATE members SET name = ?, email = ? WHERE id = ?` |
 | `deleteMember` | `DELETE FROM members WHERE id = ?` |
 | `addTree` / `updateTree` / `deleteTree` | то же для `trees` |
-| `searchTrees` | `... WHERE (lower(species) LIKE ? OR lower(location) LIKE ?) AND (? = 0 OR member_id = ?)` |
+| `searchTrees` | `... WHERE (lower(species) LIKE ? ESCAPE '\\' OR lower(location) LIKE ? ESCAPE '\\') AND (? = 0 OR member_id = ?)` |
 | `addWatering` / `getWaterings` | `INSERT` / `SELECT ... JOIN trees JOIN members` |
 | `totalLiters` | `SELECT COALESCE(SUM(liters), 0) FROM waterings WHERE tree_id = ?` |
 | `treesBySpecies`, `litersByMember` | `GROUP BY` для графиков Dashboard |
 | `thirstyTrees` | деревья без полива 7 дней (`LEFT JOIN` + `HAVING`) |
-| `periodTotals`, `litersByWeek` | отчёт за период (`BETWEEN ? AND ?`, `date_trunc('week', ...)`) |
+| `periodTotals`, `litersByWeek` | отчёт за период (`BETWEEN ? AND ?`, неделя = понедельник: `date(watered_on, 'weekday 0', '-6 days')`) |
 
-## Полезные команды psql
+## Посмотреть базу вручную
+Файл `garden.db` открывается в **DB Browser for SQLite** (https://sqlitebrowser.org) или в консоли `sqlite3`:
 ```
-psql -U postgres -d garden_registry
-\dt                      -- список таблиц
-\d trees                 -- столбцы таблицы
-SELECT * FROM members;   -- все участники
+sqlite3 %USERPROFILE%\.garden-registry\garden.db
+.tables                  -- список таблиц
+.schema trees            -- столбцы таблицы
+SELECT * FROM members;
+.quit
 ```
+Примерные данные: `sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql`.
+
+## Ошибки базы → сообщения
+`GardenDAO.error` переводит код ошибки SQLite (`SQLiteErrorCode`) в понятную фразу:
+| Код | Сообщение |
+|-----|-----------|
+| `SQLITE_CONSTRAINT_UNIQUE` | This email is already used by another member. |
+| `SQLITE_CONSTRAINT_FOREIGNKEY` | при удалении: It is still used by other records… Delete those first. |
+| `SQLITE_CONSTRAINT_CHECK` | A value is too long or out of range. |
+| `SQLITE_CANTOPEN` | The database file can't be opened… |
+| `SQLITE_BUSY` | The database is busy. Is Garden Registry open twice? |
+| `SQLITE_NOTADB`, `SQLITE_CORRUPT` | The database file is damaged… Restore a backup. |
