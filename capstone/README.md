@@ -1,9 +1,16 @@
 # Garden Registry — Capstone Project («Programming Java»)
 
-Небольшое приложение на **JavaFX + FXML + PostgreSQL (JDBC)**: участники садового сообщества, деревья, которые они посадили, и каждый полив.
-Сделано строго по заданию: одно окно, 6 форм на FXML, 3 класса модели, один DAO-класс со всеми запросами, проверка ввода, понятные сообщения об ошибках. Без входа по паролю, без наследования, без транзакций.
+Настольное приложение на **Java 25 + JavaFX (FXML) + SQLite (JDBC)**: участники садового сообщества, деревья, которые они посадили, и каждый полив.
+Одно окно, 6 вкладок на FXML, связанные таблицы с JOIN, один DAO-класс со всеми запросами (`PreparedStatement`), проверка ввода, понятные сообщения об ошибках, отчёт. База — один файл в домашней папке пользователя, сервер не нужен.
+
+> В работе (по новому заданию Capstone): вход по паролю (PBKDF2 с солью, блокировка после 5 попыток), шифрование AES-GCM, резервная копия и восстановление, установщик .exe. Состояние — в [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
+
+## Быстрый старт
+1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net) и **Maven 3.9+**.
+2. В папке `capstone`: `mvn javafx:run` — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`.
+3. Тесты: `mvn clean verify` — `Tests run: 44, Failures: 0`.
 
 ## Документация
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — слои, классы, как проходит одно действие
@@ -52,7 +59,7 @@ garden.css                                        немного цвета по
 controller/*Controller.java                      события кнопок, вывод сообщений
 service/GardenService.java                       проверка ввода до записи в базу
 db/GardenDAO.java                                все JDBC-запросы (PreparedStatement с ?) и подключение
-PostgreSQL: members, trees, waterings
+SQLite-файл garden.db: members, trees, waterings
 ```
 Модель: `model/Member.java`, `model/Tree.java`, `model/Watering.java` — простые классы с геттерами; `model/Report.java` — итоги отчёта за период.
 
@@ -67,45 +74,35 @@ PostgreSQL: members, trees, waterings
 - Ошибка ввода пишется красным под формой, в базу ничего не уходит.
 - Ошибка базы показывается окном с понятным текстом, например «This email is already used by another member.» или «It is still used by other records… Delete those first.» (нельзя удалить участника, у которого есть деревья).
 
-## Установка PostgreSQL на Windows (один раз)
-1. Скачай установщик: https://www.postgresql.org/download/windows/ → «Download the installer».
-2. Устанавливай с настройками по умолчанию (PostgreSQL Server, pgAdmin 4, Command Line Tools). Порт **5432**.
-3. На шаге Password придумай пароль для пользователя `postgres` и запиши его.
-4. Создай базу: открой **pgAdmin 4** → Servers → PostgreSQL → правой кнопкой **Databases → Create → Database…** → имя `garden_registry` → Save.
-   Или в `cmd`:
-   ```
-   "C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -c "CREATE DATABASE garden_registry;"
-   ```
-5. В папке `capstone` скопируй `db.properties.example` в `db.properties` и впиши свой пароль в `db.password=`.
+## Где хранятся данные
+Один файл SQLite: **`%USERPROFILE%\.garden-registry\garden.db`** (например `C:\Users\Eldiyar\.garden-registry\garden.db`).
+Папка и таблицы создаются сами при первом запуске (`src/main/resources/kg/ec/garden/schema.sql`), ничего устанавливать не нужно.
+Открыть файл можно в **DB Browser for SQLite**. Подробно о таблицах и запросах — [docs/DATABASE.md](docs/DATABASE.md).
 
-Таблицы приложение создаёт само при запуске (`src/main/resources/kg/ec/garden/schema.sql`). Для демонстрации можно загрузить примерные данные:
+Примерные данные для показа (5 участников, 9 деревьев, 18 поливов): запусти приложение один раз, закрой его и выполни
 ```
-"C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -d garden_registry -f sample-data.sql
+sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 ```
+Другой файл базы, например для демонстрации: `java -Dgarden.db=C:\demo\garden.db -jar target\garden-registry-app.jar`.
 
 ## Запуск
-Нужны JDK 21 (или новее) и Maven.
+Нужны **JDK 25** и **Maven 3.9+** (проверь `java -version` и `mvn -version`).
 1. VS Code → File → Open Folder → папка `capstone` (где `pom.xml` этого приложения). VS Code предложит поставить рекомендованные расширения — соглашайся.
 2. Запуск: `mvn javafx:run` или **Terminal → Run Task… → Run Garden Registry** (там же «Run tests» и «Build runnable jar»).
-3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar` (запускать из папки `capstone`, чтобы нашёлся `db.properties`).
+3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar`.
 
 ## Тесты
-`mvn clean verify` — 36 тестов:
-- `ModelTest` — классы модели (база не нужна);
-- `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта (база не нужна);
-- `GardenDAOTest` — настоящие запросы к PostgreSQL: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период, экспорт отчёта, импорт участников из CSV, повторный email, неверный пароль, выключенный сервер.
-
-Для `GardenDAOTest` создай базу `garden_registry_test` (как в шаге 4). Тесты очищают её, поэтому не указывай рабочую базу. Если пароль не `postgres`:
-```
-mvn clean verify -Dtest.db.password=ТВОЙ_ПАРОЛЬ
-```
-Без PostgreSQL эти тесты пропускаются (Skipped).
+`mvn clean verify` — 44 теста, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
+- `ModelTest` — классы модели;
+- `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта;
+- `GardenDAOTest` — настоящие запросы к SQLite: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период и недели с понедельника, экспорт, импорт CSV, повторный email, испорченный файл базы, папка в домашнем каталоге;
+- `ErrorMessagesTest` — каждый код ошибки SQLite превращается в понятную фразу.
 
 ## Что проверено вручную
 Dashboard с примерными данными, добавление и редактирование участников (неверный и повторный email дают сообщения), фильтр, посадка и редактирование деревьев (без выбранного участника — сообщение), полив (литры «two» — сообщение, «3,5» — сохранено), поиск «apple» и история поливов, попытка удалить участника, у которого есть деревья, — понятная ошибка. Скриншоты выше сделаны с настоящего окна.
 
 ## Как показать преподавателю (5 минут)
-1. Загрузи `sample-data.sql` и открой **Dashboard** — цифры и два графика.
+1. Загрузи `sample-data.sql` (см. «Где хранятся данные») и открой **Dashboard** — цифры и два графика.
 2. **Members**: введи email без `@` → красное сообщение; кликни строку, измени имя → Save changes.
 3. **Trees**: посади дерево, не выбрав участника → сообщение; выбери участника → дерево в списке.
 4. **Waterings**: литры `two` → сообщение; `2,5` → сохранено.
