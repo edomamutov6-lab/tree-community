@@ -42,7 +42,7 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 | `updateMember` | `UPDATE members SET name = ?, email = ? WHERE id = ?` |
 | `deleteMember` | `DELETE FROM members WHERE id = ?` |
 | `addTree` / `updateTree` / `deleteTree` | то же для `trees` |
-| `searchTrees` | `... WHERE (lower(species) LIKE ? ESCAPE '\\' OR lower(location) LIKE ? ESCAPE '\\') AND (? = 0 OR member_id = ?)` |
+| `searchTrees` | `... WHERE (lower(species) LIKE ? ESCAPE '\' OR lower(location) LIKE ? ESCAPE '\') AND (? = 0 OR member_id = ?)` |
 | `addWatering` / `getWaterings` | `INSERT` / `SELECT ... JOIN trees JOIN members` |
 | `totalLiters` | `SELECT COALESCE(SUM(liters), 0) FROM waterings WHERE tree_id = ?` |
 | `treesBySpecies`, `litersByMember` | `GROUP BY` для графиков Dashboard |
