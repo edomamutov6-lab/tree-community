@@ -28,3 +28,16 @@ CREATE TABLE IF NOT EXISTS waterings (
     watered_on TEXT    NOT NULL,
     liters     REAL    NOT NULL CHECK (liters > 0 AND liters <= 100)
 );
+
+-- The one account that may open the app (created on the first start).
+-- Only a salted PBKDF2 hash of the password is stored, never the password.
+-- failed_logins and locked_until make the lockout after 5 wrong passwords survive a restart.
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT    NOT NULL UNIQUE CHECK (length(username) BETWEEN 3 AND 30),
+    password_hash TEXT    NOT NULL,
+    salt          TEXT    NOT NULL,
+    iterations    INTEGER NOT NULL CHECK (iterations > 0),
+    failed_logins INTEGER NOT NULL DEFAULT 0,
+    locked_until  TEXT
+);
