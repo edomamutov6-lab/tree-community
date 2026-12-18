@@ -132,6 +132,29 @@ class GardenDAOTest {
         }
     }
 
+    @Test void accountAndLoginState() {
+        assertEquals(0, dao.countUsers());
+        assertEquals(null, dao.findAccount(), "no account before the first start");
+        int id = dao.addUser("edo", "HASH", "SALT", 1000);
+        assertEquals(1, dao.countUsers());
+        kg.ec.garden.model.UserAccount a = dao.findAccount();
+        assertEquals(id, a.id());
+        assertEquals("edo", a.username());
+        assertEquals("HASH", a.passwordHash());
+        assertEquals("SALT", a.salt());
+        assertEquals(1000, a.iterations());
+        assertEquals(0, a.failedLogins());
+        assertEquals(null, a.lockedUntil());
+
+        java.time.LocalDateTime until = java.time.LocalDateTime.of(2026, 12, 18, 10, 35, 12);
+        dao.saveLoginState(id, 5, until);
+        assertEquals(5, dao.findAccount().failedLogins());
+        assertEquals(until, dao.findAccount().lockedUntil());
+        dao.saveLoginState(id, 0, null);
+        assertEquals(null, dao.findAccount().lockedUntil());
+        assertThrows(DataException.class, () -> dao.addUser("edo", "H", "S", 1), "user name is unique");
+    }
+
     @Test void editMemberAndTree() {
         Member edo = service.addMember("Edo", "edo@mail.kg");
         Member ann = service.addMember("Ann", "ann@mail.kg");
