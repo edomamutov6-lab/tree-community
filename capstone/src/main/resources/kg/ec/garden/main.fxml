@@ -21,6 +21,8 @@
                 <Label fx:id="reminderText"/>
                 <Button text="Show" onAction="#onShowThirsty"/>
             </HBox>
+            <Label fx:id="userLabel" styleClass="hint"/>
+            <Button text="Log out" onAction="#onLogout"/>
         </HBox>
     </top>
     <center>
