@@ -89,7 +89,7 @@ public class AuthService {
 
             failed++;
             if (failed >= MAX_ATTEMPTS) {
-                LocalDateTime until = now.plus(LOCK_TIME);
+                LocalDateTime until = now.plus(LOCK_TIME).withNano(0);
                 dao.saveLoginState(account.id(), failed, until);
                 throw new ValidationException("Wrong user name or password " + MAX_ATTEMPTS + " times. Login is locked for "
                         + LOCK_TIME.toMinutes() + " minutes, until " + TIME.format(until) + ".");
