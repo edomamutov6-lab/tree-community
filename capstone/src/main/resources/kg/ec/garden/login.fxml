@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Login screen: shown before anything else. 5 wrong passwords lock the login for 5 minutes. -->
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="kg.ec.garden.controller.LoginController"
+      spacing="12" alignment="CENTER" prefWidth="460" prefHeight="360" stylesheets="@garden.css">
+    <padding><Insets top="24" right="32" bottom="24" left="32"/></padding>
+    <Label text="Garden Registry" styleClass="app-title"/>
+    <Label text="Log in to open your garden data."/>
+    <GridPane hgap="8" vgap="8" alignment="CENTER">
+        <Label text="User name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="usernameField" prefColumnCount="20" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Password" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <PasswordField fx:id="passwordField" onAction="#onLogin" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    </GridPane>
+    <Button text="Log in" onAction="#onLogin" defaultButton="true"/>
+    <Label fx:id="status" wrapText="true"/>
+</VBox>
