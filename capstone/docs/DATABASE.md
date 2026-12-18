@@ -1,6 +1,6 @@
 # База данных Garden Registry
 
-SQLite, 3 таблицы, один файл: `%USERPROFILE%\.garden-registry\garden.db` (на Windows `C:\Users\ИМЯ\.garden-registry\garden.db`).
+SQLite, 3 таблицы с данными и таблица аккаунта `users`, один файл: `%USERPROFILE%\.garden-registry\garden.db` (на Windows `C:\Users\ИМЯ\.garden-registry\garden.db`).
 Скрипт: `src/main/resources/kg/ec/garden/schema.sql` (приложение запускает его само при каждом старте, `IF NOT EXISTS` ничего не удаляет).
 Другой файл можно выбрать при запуске: `java -Dgarden.db=путь\к\файлу.db -jar garden-registry-app.jar`.
 
@@ -33,6 +33,19 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 | member_id | INTEGER | FK → members(id): кто полил |
 | watered_on | TEXT | обязательно, `yyyy-mm-dd` |
 | liters | REAL | CHECK (liters > 0 AND liters <= 100) |
+
+## users — аккаунт для входа
+| Столбец | Тип | Правило |
+|---------|-----|---------|
+| id | INTEGER | первичный ключ |
+| username | TEXT | UNIQUE, 3–30 символов |
+| password_hash | TEXT | PBKDF2-HMAC-SHA256 пароля, Base64 (сам пароль не хранится) |
+| salt | TEXT | случайная соль 16 байт, Base64 |
+| iterations | INTEGER | число итераций PBKDF2 (600 000) |
+| failed_logins | INTEGER | неверных попыток подряд |
+| locked_until | TEXT | до какого времени вход закрыт, или NULL |
+
+Таблица `users` не связана с остальными: в приложении один аккаунт. Подробно — [SECURITY.md](SECURITY.md).
 
 ## Запросы (все в `GardenDAO`, все с параметрами `?`)
 | Метод | SQL |
