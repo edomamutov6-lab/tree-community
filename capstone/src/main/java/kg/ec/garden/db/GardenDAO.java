@@ -14,11 +14,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
+import kg.ec.garden.model.UserAccount;
 import kg.ec.garden.model.Watering;
 import org.sqlite.SQLiteErrorCode;
 import org.sqlite.SQLiteException;
@@ -411,6 +413,63 @@ public class GardenDAO {
             }
         } catch (SQLException e) {
             throw error("check the email", e);
+        }
+    }
+
+    // ------------------------------------------------------------------ account (login)
+
+    /** How many accounts exist: 0 on the very first start. */
+    public int countUsers() {
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM users");
+             ResultSet rs = ps.executeQuery()) {
+            rs.next();
+            return rs.getInt(1);
+        } catch (SQLException e) {
+            throw error("check the account", e);
+        }
+    }
+
+    /** Saves the account with the hash and salt of its password (never the password itself). */
+    public int addUser(String username, String passwordHash, String salt, int iterations) {
+        String sql = "INSERT INTO users (username, password_hash, salt, iterations) VALUES (?, ?, ?, ?) RETURNING id";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, username);
+            ps.setString(2, passwordHash);
+            ps.setString(3, salt);
+            ps.setInt(4, iterations);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw error("create the account", e);
+        }
+    }
+
+    /** The account of the app (the first one), or null before it is created. */
+    public UserAccount findAccount() {
+        String sql = "SELECT id, username, password_hash, salt, iterations, failed_logins, locked_until "
+                + "FROM users ORDER BY id LIMIT 1";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            if (!rs.next()) return null;
+            String locked = rs.getString(7);
+            return new UserAccount(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
+                    rs.getInt(6), locked == null ? null : LocalDateTime.parse(locked));
+        } catch (SQLException e) {
+            throw error("load the account", e);
+        }
+    }
+
+    /** Remembers wrong passwords in a row and, after too many, until when the account is locked (null = not locked). */
+    public void saveLoginState(int userId, int failedLogins, LocalDateTime lockedUntil) {
+        String sql = "UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, failedLogins);
+            ps.setString(2, lockedUntil == null ? null : lockedUntil.toString());
+            ps.setInt(3, userId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw error("save the login state", e);
         }
     }
 
