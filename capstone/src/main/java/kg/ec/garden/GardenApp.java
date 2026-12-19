@@ -72,9 +72,9 @@ public class GardenApp extends Application {
         MainController main = loader.getController();
         GardenService service = new GardenService(dao, session.cipher());
         service.encryptPlainValues(); // rows added outside the app (sample-data.sql) get encrypted now
-        main.init(service, dao.getFile().toAbsolutePath().toString(), session, () -> {
+        main.init(service, dao.getFile().toAbsolutePath().toString(), session, message -> {
             session.end(); // wipe the AES key
-            showLogin("You have logged out.");
+            showLogin(message);
         });
         show(root);
         stage.setTitle(TITLE + " - " + session.username());
