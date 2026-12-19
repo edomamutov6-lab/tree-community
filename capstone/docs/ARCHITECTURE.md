@@ -4,22 +4,25 @@
 | Слой | Пакет | Что делает | Чего не делает |
 |------|-------|-----------|----------------|
 | UI | `kg.ec.garden.controller` + `resources/kg/ec/garden/*.fxml` | показывает формы, реагирует на кнопки, выводит сообщения | не пишет SQL, не проверяет правила |
-| Бизнес-логика | `kg.ec.garden.service` | проверяет ввод, считает отчёты, читает и пишет CSV | не знает про окна |
+| Бизнес-логика | `kg.ec.garden.service` | проверяет ввод, вход и блокировку (`AuthService`), шифрует и расшифровывает email и место, считает отчёты, читает и пишет CSV | не знает про окна |
 | Данные | `kg.ec.garden.db` | открывает соединение, выполняет запросы (`PreparedStatement`) | не проверяет, что ввёл пользователь |
+| Безопасность | `kg.ec.garden.security` | PBKDF2-хеш пароля (`PasswordHasher`), AES-GCM для столбцов (`FieldCipher`), кто вошёл и его ключ (`Session`) | не ходит в базу |
 | Модель | `kg.ec.garden.model` | простые классы `Member`, `Tree`, `Watering`, `Report` | без логики и наследования |
 
 ## Как проходит одно действие (пример: «Add member»)
 1. `members.fxml`: кнопка `Add member` → `onAction="#onAdd"`.
 2. `MembersController.onAdd()` берёт текст из полей и вызывает `service.addMember(name, email)`.
 3. `GardenService.addMember` проверяет имя и email. Если ошибка — `ValidationException("Email must look like name@example.com.")`.
-4. Если всё верно — `GardenDAO.addMember` выполняет `INSERT INTO members (name, email) VALUES (?, ?) RETURNING id`.
-5. Если email уже есть, SQLite отвечает кодом `SQLITE_CONSTRAINT_UNIQUE`, DAO превращает его в `DataException("... This email is already used by another member.")`.
+4. Сервис проверяет, что такого email ещё нет, и шифрует его (`FieldCipher`, AES-GCM). Затем `GardenDAO.addMember` выполняет `INSERT INTO members (name, email) VALUES (?, ?) RETURNING id`.
+5. Если email уже есть, сервис бросает `ValidationException("This email is already used by Edo.")` ещё до базы.
 6. Контроллер ловит исключение и показывает текст красным под формой (`Messages.show`), а ошибку базы — ещё и окном.
 
 ## Файлы FXML и контроллеры
 | FXML | Контроллер | Форма |
 |------|-----------|-------|
-| `main.fxml` | `MainController` | окно, вкладки, напоминание о поливе |
+| `setup.fxml` | `SetupController` | первый запуск: создать аккаунт |
+| `login.fxml` | `LoginController` | вход, сообщение о блокировке |
+| `main.fxml` | `MainController` | окно, вкладки, напоминание о поливе, Log out |
 | `dashboard.fxml` | `DashboardController` | цифры, графики, «Needs water» |
 | `members.fxml` | `MembersController` | участники: добавить, изменить, фильтр, удалить, импорт CSV |
 | `trees.fxml` | `TreesController` | деревья: посадить, изменить, удалить |
