@@ -230,6 +230,26 @@ public class GardenDAO {
         }
     }
 
+    /** Changes a watering. Returns false when there is no watering with this id. */
+    public boolean updateWatering(int id, int treeId, int memberId, LocalDate wateredOn, BigDecimal liters) {
+        String sql = "UPDATE waterings SET tree_id = ?, member_id = ?, watered_on = ?, liters = ? WHERE id = ?";
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, treeId);
+            ps.setInt(2, memberId);
+            ps.setString(3, text(wateredOn));
+            ps.setBigDecimal(4, liters);
+            ps.setInt(5, id);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw error("update the watering", e);
+        }
+    }
+
+    /** Deletes a watering. Returns false when there is no watering with this id. */
+    public boolean deleteWatering(int id) {
+        return deleteById("DELETE FROM waterings WHERE id = ?", id, "delete the watering");
+    }
+
     /** Waterings of one tree, or of all trees when treeId is 0. Newest first. */
     public List<Watering> getWaterings(int treeId) {
         String sql = "SELECT w.id, w.tree_id, t.species, w.member_id, m.name, w.watered_on, w.liters "
