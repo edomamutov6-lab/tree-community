@@ -112,6 +112,21 @@ class AuthServiceTest {
         assertMessage("4 attempts left", () -> auth.login("edo", "wrong-pass1".toCharArray()));
     }
 
+    @Test void sameKeyAfterLoggingInAgainAndWipedOnLogout() {
+        Session first = create();
+        String stored = first.cipher().encrypt("edo@mail.kg", "members.email");
+        first.end();
+        assertThrows(IllegalStateException.class, () -> first.cipher().decrypt(stored, "members.email"), "key wiped");
+        Session again = auth.login("edo", "garden2026".toCharArray());
+        assertEquals("edo@mail.kg", again.cipher().decrypt(stored, "members.email"), "the password gives the same key");
+    }
+
+    @Test void keySaltIsNotThePasswordSalt() {
+        create();
+        UserAccount a = dao.findAccount();
+        assertNotEquals(a.salt(), a.keySalt());
+    }
+
     @Test void newPasswordRules() {
         assertMessage("at least 8", () -> AuthService.checkNewPassword("abc1".toCharArray(), "abc1".toCharArray()));
         assertMessage("one letter and one digit", () -> AuthService.checkNewPassword("abcdefgh".toCharArray(), "abcdefgh".toCharArray()));
