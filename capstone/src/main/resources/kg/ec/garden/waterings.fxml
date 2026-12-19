@@ -9,13 +9,14 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Form 3: record a watering; list of all waterings. -->
+<!-- Form 3: record a watering, or click a row to edit or delete it; list of all waterings. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.WateringsController" spacing="10">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Record a watering" styleClass="section-title"/>
+    <Label fx:id="formTitle" text="Record a watering" styleClass="section-title"/>
     <GridPane hgap="8" vgap="8">
         <Label text="Tree" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
         <ComboBox fx:id="treeBox" promptText="choose a tree" prefWidth="300" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
@@ -25,7 +26,11 @@
         <DatePicker fx:id="datePicker" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         <Label text="Liters" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
         <TextField fx:id="litersField" promptText="e.g. 2.5" maxWidth="100" onAction="#onAdd" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-        <Button text="Save watering" onAction="#onAdd" defaultButton="true" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <HBox spacing="8" GridPane.rowIndex="4" GridPane.columnIndex="1">
+            <Button fx:id="addButton" text="Save watering" onAction="#onAdd" defaultButton="true"/>
+            <Button fx:id="saveButton" text="Save changes" onAction="#onSave" disable="true"/>
+            <Button text="Clear" onAction="#onClear"/>
+        </HBox>
     </GridPane>
     <Label fx:id="status" wrapText="true"/>
     <Label text="All waterings" styleClass="section-title"/>
@@ -38,4 +43,5 @@
             <TableColumn text="Liters" prefWidth="80"><cellValueFactory><PropertyValueFactory property="liters"/></cellValueFactory></TableColumn>
         </columns>
     </TableView>
+    <Button text="Delete selected watering" onAction="#onDelete"/>
 </VBox>
