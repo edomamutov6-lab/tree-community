@@ -3,6 +3,7 @@ package kg.ec.garden.controller;
 import java.time.LocalDate;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -13,9 +14,12 @@ import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
 import kg.ec.garden.service.GardenService;
 
-/** Waterings tab: record that a member watered a tree, see all waterings. */
+/** Waterings tab: record that a member watered a tree; click a row to edit or delete it; see all waterings. */
 public class WateringsController {
 
+    @FXML private Label formTitle;
+    @FXML private Button addButton;
+    @FXML private Button saveButton;
     @FXML private ComboBox<Tree> treeBox;
     @FXML private ComboBox<Member> memberBox;
     @FXML private DatePicker datePicker;
@@ -43,7 +47,23 @@ public class WateringsController {
     void init(GardenService service) {
         this.service = service;
         datePicker.setValue(LocalDate.now());
+        // clicking a row puts it into the form for editing
+        table.getSelectionModel().selectedItemProperty().addListener((obs, old, w) -> edit(w));
         refresh();
+    }
+
+    private void edit(Watering w) {
+        boolean editing = w != null;
+        formTitle.setText(editing ? "Edit watering #" + w.getId() : "Record a watering");
+        saveButton.setDisable(!editing);
+        addButton.setDefaultButton(!editing);
+        saveButton.setDefaultButton(editing);
+        if (editing) {
+            treeBox.getItems().stream().filter(t -> t.getId() == w.getTreeId()).findFirst().ifPresent(treeBox::setValue);
+            memberBox.getItems().stream().filter(m -> m.getId() == w.getMemberId()).findFirst().ifPresent(memberBox::setValue);
+            datePicker.setValue(w.getWateredOn());
+            litersField.setText(w.getLiters().stripTrailingZeros().toPlainString());
+        }
     }
 
     void refresh() {
@@ -66,6 +86,43 @@ public class WateringsController {
             Messages.ok(status, "Watering of " + treeBox.getValue() + " saved.");
             litersField.clear();
             table.setItems(FXCollections.observableArrayList(service.waterings(null)));
+            onSaved.run();
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+
+    @FXML private void onSave() {
+        Watering selected = table.getSelectionModel().getSelectedItem();
+        try {
+            service.updateWatering(selected, treeBox.getValue(), memberBox.getValue(), datePicker.getValue(), litersField.getText());
+            onClear();
+            table.setItems(FXCollections.observableArrayList(service.waterings(null)));
+            Messages.ok(status, "Watering #" + selected.getId() + " saved.");
+            onSaved.run();
+        } catch (RuntimeException e) {
+            Messages.show(status, e);
+        }
+    }
+
+    @FXML private void onClear() {
+        table.getSelectionModel().clearSelection();
+        litersField.clear();
+        datePicker.setValue(LocalDate.now());
+        edit(null);
+    }
+
+    @FXML private void onDelete() {
+        Watering selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null && !Messages.confirm("Delete the watering of " + selected.getTreeName() + " on "
+                + selected.getWateredOn() + "?")) {
+            return;
+        }
+        try {
+            service.deleteWatering(selected);
+            onClear();
+            table.setItems(FXCollections.observableArrayList(service.waterings(null)));
+            Messages.ok(status, "Watering #" + selected.getId() + " deleted.");
             onSaved.run();
         } catch (RuntimeException e) {
             Messages.show(status, e);
