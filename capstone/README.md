@@ -5,20 +5,22 @@
 
 **Вход по паролю:** при первом запуске создаётся аккаунт, потом каждый раз сначала экран входа. Пароль хранится только как хеш PBKDF2 с солью, после 5 неверных попыток вход закрыт на 5 минут, кнопка **Log out** вверху окна. Подробно — [docs/SECURITY.md](docs/SECURITY.md).
 
-> В работе (по новому заданию Capstone): шифрование AES-GCM, резервная копия и восстановление, установщик .exe. Состояние — в [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+**Шифрование:** email участников и места деревьев хранятся в файле зашифрованными (AES-256-GCM), ключ получается из пароля при входе и хранится только в памяти.
+
+> В работе (по новому заданию Capstone): резервная копия и восстановление, установщик .exe. Состояние — в [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
 ## Быстрый старт
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net) и **Maven 3.9+**.
 2. В папке `capstone`: `mvn javafx:run` — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
-3. Тесты: `mvn clean verify` — `Tests run: 60, Failures: 0`.
+3. Тесты: `mvn clean verify` — `Tests run: 72, Failures: 0`.
 
 ## Документация
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — слои, классы, как проходит одно действие
 - [docs/DATABASE.md](docs/DATABASE.md) — таблицы, столбцы, все SQL-запросы
 - [docs/MANUAL_TEST.md](docs/MANUAL_TEST.md) — чек-лист ручной проверки перед сдачей
-- [docs/SECURITY.md](docs/SECURITY.md) — вход, PBKDF2, блокировка, выход
+- [docs/SECURITY.md](docs/SECURITY.md) — вход, PBKDF2, блокировка, выход, шифрование AES-GCM
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — каждое требование задания и файл, где оно выполнено
 - [CHANGELOG.md](CHANGELOG.md) — что добавлялось в каждой версии
 
@@ -82,7 +84,7 @@ SQLite-файл garden.db: members, trees, waterings
 Папка и таблицы создаются сами при первом запуске (`src/main/resources/kg/ec/garden/schema.sql`), ничего устанавливать не нужно.
 Открыть файл можно в **DB Browser for SQLite**. Подробно о таблицах и запросах — [docs/DATABASE.md](docs/DATABASE.md).
 
-Примерные данные для показа (5 участников, 9 деревьев, 18 поливов): запусти приложение один раз, закрой его и выполни
+Примерные данные для показа (5 участников, 9 деревьев, 18 поливов): запусти приложение один раз, создай аккаунт, закрой его и выполни (email и места зашифруются при следующем входе)
 ```
 sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 ```
@@ -95,12 +97,13 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar`.
 
 ## Тесты
-`mvn clean verify` — 60 тестов, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
+`mvn clean verify` — 72 теста, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
 - `ModelTest` — классы модели;
 - `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта;
 - `GardenDAOTest` — настоящие запросы к SQLite: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период и недели с понедельника, экспорт, импорт CSV, повторный email, испорченный файл базы, папка в домашнем каталоге;
 - `ErrorMessagesTest` — каждый код ошибки SQLite превращается в понятную фразу;
 - `PasswordHasherTest` — PBKDF2: эталонное значение из RFC 7914, соль, неверный пароль;
+- `FieldCipherTest` — AES-GCM: расшифровка, случайный IV, подделка, чужой ключ и чужой столбец, затёртый ключ;
 - `AuthServiceTest` — первый аккаунт, правила пароля, вход, блокировка после 5 попыток и её конец (часы в тесте передвигаются вручную).
 
 ## Что проверено вручную
