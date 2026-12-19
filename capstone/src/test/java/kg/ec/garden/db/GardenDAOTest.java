@@ -149,6 +149,16 @@ class GardenDAOTest {
         assertTrue(damaged.getMessage().contains("damaged"), damaged.getMessage());
     }
 
+    @Test void fileFromAnEarlyTestVersionIsExplained() throws Exception {
+        Path old = folder.resolve("old.db");
+        try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + old); var st = c.createStatement()) {
+            st.execute("CREATE TABLE members (id INTEGER PRIMARY KEY, name TEXT, email TEXT UNIQUE)"); // user_version stays 0
+        }
+        DataException e = assertThrows(DataException.class, () -> new GardenDAO(old).createTables());
+        assertTrue(e.getMessage().contains("early test version"), e.getMessage());
+        dao.createTables(); // a file made by this version opens again and again
+    }
+
     @Test void databaseFileLivesInTheHomeFolder() {
         String oldHome = System.getProperty("user.home");
         String oldChoice = System.getProperty("garden.db");
