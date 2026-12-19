@@ -13,7 +13,7 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 |---------|-----|---------|
 | id | INTEGER | первичный ключ, AUTOINCREMENT |
 | name | TEXT | обязательно, 1–50 символов (CHECK) |
-| email | TEXT | обязательно, UNIQUE, до 100 символов |
+| email | TEXT | обязательно; **зашифровано AES-GCM** (`v1:...`); формат, длина до 100 и «один email = один участник» проверяются в Java |
 | joined_on | TEXT | по умолчанию сегодня: `date('now', 'localtime')` |
 
 ## trees — деревья
@@ -21,7 +21,7 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 |---------|-----|---------|
 | id | INTEGER | первичный ключ, AUTOINCREMENT |
 | species | TEXT | обязательно, 1–50 символов |
-| location | TEXT | обязательно, 1–100 символов |
+| location | TEXT | обязательно; **зашифровано AES-GCM** (`v1:...`); 1–100 символов проверяются в Java |
 | planted_on | TEXT | обязательно, `yyyy-mm-dd` |
 | member_id | INTEGER | FK → members(id): кто посадил |
 
@@ -40,7 +40,8 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 | id | INTEGER | первичный ключ |
 | username | TEXT | UNIQUE, 3–30 символов |
 | password_hash | TEXT | PBKDF2-HMAC-SHA256 пароля, Base64 (сам пароль не хранится) |
-| salt | TEXT | случайная соль 16 байт, Base64 |
+| salt | TEXT | случайная соль 16 байт для хеша пароля, Base64 |
+| key_salt | TEXT | вторая соль 16 байт: из пароля и неё получается AES-ключ |
 | iterations | INTEGER | число итераций PBKDF2 (600 000) |
 | failed_logins | INTEGER | неверных попыток подряд |
 | locked_until | TEXT | до какого времени вход закрыт, или NULL |
@@ -55,7 +56,7 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 | `updateMember` | `UPDATE members SET name = ?, email = ? WHERE id = ?` |
 | `deleteMember` | `DELETE FROM members WHERE id = ?` |
 | `addTree` / `updateTree` / `deleteTree` | то же для `trees` |
-| `searchTrees` | `... WHERE (lower(species) LIKE ? ESCAPE '\' OR lower(location) LIKE ? ESCAPE '\') AND (? = 0 OR member_id = ?)` |
+| `getTrees` | `... WHERE ? = 0 OR t.member_id = ?` (поиск текста — в Java, место зашифровано) |
 | `addWatering` / `getWaterings` | `INSERT` / `SELECT ... JOIN trees JOIN members` |
 | `totalLiters` | `SELECT COALESCE(SUM(liters), 0) FROM waterings WHERE tree_id = ?` |
 | `treesBySpecies`, `litersByMember` | `GROUP BY` для графиков Dashboard |
@@ -71,7 +72,9 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db
 SELECT * FROM members;
 .quit
 ```
-Примерные данные: `sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql`.
+Примерные данные: `sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql` — email и места в них открытым текстом, приложение зашифрует их при следующем входе.
+
+Версия схемы хранится в `PRAGMA user_version` (сейчас 3). Файл из ранней тестовой версии (до шифрования) приложение не открывает и объясняет почему.
 
 ## Ошибки базы → сообщения
 `GardenDAO.error` переводит код ошибки SQLite (`SQLiteErrorCode`) в понятную фразу:
