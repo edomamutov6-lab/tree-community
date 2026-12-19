@@ -1,7 +1,13 @@
 package kg.ec.garden.security;
 
 /**
- * Who is logged in. It lives only in memory and is dropped on logout.
+ * Who is logged in, and the AES key made from their password. It lives only in memory:
+ * the key is never saved, and {@link #end()} wipes it on logout.
  */
-public record Session(int userId, String username) {
+public record Session(int userId, String username, FieldCipher cipher) {
+
+    /** Logout: the key bytes are overwritten with zeros. */
+    public void end() {
+        cipher.forget();
+    }
 }

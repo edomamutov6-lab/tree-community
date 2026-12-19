@@ -23,8 +23,8 @@ class ErrorMessagesTest {
         assertTrue(message("add the member", SQLiteErrorCode.SQLITE_CONSTRAINT_UNIQUE).startsWith("Could not add the member: "));
     }
 
-    @Test void duplicateEmail() {
-        assertTrue(message("add the member", SQLiteErrorCode.SQLITE_CONSTRAINT_UNIQUE).contains("email is already used"));
+    @Test void duplicateValue() {
+        assertTrue(message("create the account", SQLiteErrorCode.SQLITE_CONSTRAINT_UNIQUE).contains("already used"));
     }
 
     @Test void stillUsedOnDeleteButMissingOnInsert() {

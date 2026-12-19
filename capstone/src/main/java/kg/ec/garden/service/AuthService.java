@@ -7,6 +7,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import kg.ec.garden.db.GardenDAO;
 import kg.ec.garden.model.UserAccount;
+import kg.ec.garden.security.FieldCipher;
 import kg.ec.garden.security.PasswordHasher;
 import kg.ec.garden.security.Session;
 
@@ -15,6 +16,7 @@ import kg.ec.garden.security.Session;
  * Passwords are kept only as salted PBKDF2 hashes. After 5 wrong passwords in a row the login is
  * locked for 5 minutes; the count and the lock are saved in the database, so restarting the app does not help.
  * Passwords come as char[] and are wiped after use, so they don't stay in memory as Strings.
+ * A successful login also derives the AES key for the encrypted columns (PBKDF2 with a second salt).
  */
 public class AuthService {
 
@@ -52,9 +54,12 @@ public class AuthService {
             String name = username(username);
             checkNewPassword(password, repeat);
             byte[] salt = PasswordHasher.newSalt();
+            byte[] keySalt = PasswordHasher.newSalt(); // a second salt, so the AES key is not the stored hash
             byte[] hash = PasswordHasher.hash(password, salt, iterations);
-            int id = dao.addUser(name, PasswordHasher.encode(hash), PasswordHasher.encode(salt), iterations);
-            return new Session(id, name);
+            FieldCipher cipher = FieldCipher.fromPassword(password, keySalt, iterations);
+            int id = dao.addUser(name, PasswordHasher.encode(hash), PasswordHasher.encode(salt),
+                    PasswordHasher.encode(keySalt), iterations);
+            return new Session(id, name, cipher);
         } finally {
             wipe(password);
             wipe(repeat);
@@ -84,7 +89,9 @@ public class AuthService {
             boolean nameOk = username != null && username.strip().equalsIgnoreCase(account.username());
             if (passwordOk && nameOk) {
                 dao.saveLoginState(account.id(), 0, null);
-                return new Session(account.id(), account.username());
+                FieldCipher cipher = FieldCipher.fromPassword(password, PasswordHasher.decode(account.keySalt()),
+                        account.iterations());
+                return new Session(account.id(), account.username(), cipher);
             }
 
             failed++;

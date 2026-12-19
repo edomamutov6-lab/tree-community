@@ -4,6 +4,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import kg.ec.garden.db.DataException;
+import kg.ec.garden.security.FieldCipher;
 import kg.ec.garden.service.ValidationException;
 
 /** Shows results and errors in the same way on every screen. */
@@ -32,7 +33,7 @@ final class Messages {
      */
     static void show(Label status, RuntimeException e) {
         problem(status, e.getMessage());
-        if (e instanceof DataException) {
+        if (e instanceof DataException || e instanceof FieldCipher.CryptoException) {
             Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage());
             alert.setHeaderText("Database problem");
             alert.show();
