@@ -157,6 +157,25 @@ public class GardenService {
         return dao.addWatering(tree.getId(), member.getId(), d, liters(liters));
     }
 
+    /** Saves changes to a watering, with the same checks as a new one. */
+    public void updateWatering(Watering w, Tree tree, Member member, LocalDate wateredOn, String liters) {
+        if (w == null) throw new ValidationException("Select a watering in the list first.");
+        if (tree == null) throw new ValidationException("Choose a tree.");
+        if (member == null) throw new ValidationException("Choose who watered it.");
+        LocalDate d = pastDate(wateredOn, "Watering date");
+        if (d.isBefore(tree.getPlantedOn())) {
+            throw new ValidationException("The tree was planted on " + tree.getPlantedOn() + ", it can't be watered before that.");
+        }
+        if (!dao.updateWatering(w.getId(), tree.getId(), member.getId(), d, liters(liters))) {
+            throw new ValidationException("Watering #" + w.getId() + " was not found. Refresh the list.");
+        }
+    }
+
+    public void deleteWatering(Watering w) {
+        if (w == null) throw new ValidationException("Select a watering in the list first.");
+        if (!dao.deleteWatering(w.getId())) throw new ValidationException("Watering #" + w.getId() + " was not found. Refresh the list.");
+    }
+
     public List<Watering> waterings(Tree tree) {
         return dao.getWaterings(tree == null ? 0 : tree.getId());
     }
