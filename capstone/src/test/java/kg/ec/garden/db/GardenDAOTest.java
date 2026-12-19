@@ -52,6 +52,38 @@ class GardenDAOTest {
         assertTrue(e.getMessage().contains("already used by Edo"), e.getMessage());
     }
 
+    @Test void emailAndLocationAreEncryptedInTheFile() throws Exception {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        service.addTree("Apple", "School yard", LocalDate.now(), edo);
+        String fileText = new String(Files.readAllBytes(dao.getFile()), java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertFalse(fileText.contains("edo@mail.kg"), "email is not readable in garden.db");
+        assertFalse(fileText.contains("School yard"), "location is not readable in garden.db");
+        assertTrue(fileText.contains("Apple"), "species is not secret");
+        assertTrue(dao.storedEmails().values().stream().allMatch(FieldCipher::isEncrypted));
+        assertTrue(dao.storedLocations().values().stream().allMatch(FieldCipher::isEncrypted));
+        assertEquals("edo@mail.kg", service.members().get(0).getEmail(), "decrypted for the screen");
+        assertEquals("School yard", service.trees().get(0).getLocation());
+    }
+
+    @Test void plainValuesFromSampleDataGetEncrypted() throws Exception {
+        String sql = Files.readString(Path.of("sample-data.sql"));
+        try (var c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + dao.getFile()); var st = c.createStatement()) {
+            st.executeUpdate(sql);
+        }
+        assertEquals(5 + 9, service.encryptPlainValues(), "5 emails and 9 locations");
+        assertEquals(0, service.encryptPlainValues(), "nothing left to do the second time");
+        assertEquals(5, service.members().size());
+        assertEquals(3, service.searchTrees("oak park", null).size(), "search works on decrypted locations");
+    }
+
+    @Test void anotherKeyCannotReadTheData() {
+        service.addMember("Edo", "edo@mail.kg");
+        byte[] otherKey = new byte[32];
+        otherKey[31] = 7;
+        GardenService intruder = new GardenService(dao, FieldCipher.ofKey(otherKey));
+        assertThrows(FieldCipher.CryptoException.class, intruder::members);
+    }
+
     @Test void treesWateringsAndTotals() {
         Member edo = service.addMember("Edo", "edo@mail.kg");
         Member ann = service.addMember("Ann", "ann@mail.kg");
