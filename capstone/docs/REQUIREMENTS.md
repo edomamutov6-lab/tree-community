@@ -8,14 +8,14 @@
 |-----------|-----------|-----|
 | Java 25, JavaFX | готово | `pom.xml`: `maven.compiler.release` 25, JavaFX 25; окно и 6 вкладок на FXML (`src/main/resources/kg/ec/garden/*.fxml`) |
 | SQLite через JDBC | готово | `db/GardenDAO.java`, драйвер `org.xerial:sqlite-jdbc`; файл `~/.garden-registry/garden.db` |
-| `PreparedStatement` для каждого значения в SQL | готово | все запросы в `GardenDAO` — `?`-параметры; тест `GardenDAOTest.searchByTextAndMember` проверяет `x' OR '1'='1` и `%` |
+| `PreparedStatement` для каждого значения в SQL | готово | все запросы в `GardenDAO` — `?`-параметры (единственная константа без `?` — `PRAGMA user_version = 3`) |
 | Две связанные таблицы с JOIN | готово | `trees.member_id → members.id`, `waterings.tree_id → trees.id`; JOIN в `searchTrees`, `getWaterings`, `thirstyTrees`, отчётах |
 | Полный CRUD | частично | участники и деревья: добавить, список, изменить, удалить; поливы: пока только добавить и список |
 | Поиск | готово | вкладка Search: по виду или месту и по участнику; быстрый фильтр на вкладке Members |
 | Проверка ввода | готово | `service/GardenService.java`; тесты `GardenServiceTest` |
 | Отчёт | готово | вкладка Reports: период, график по неделям, итоги, экспорт CSV |
 | Вход: первый аккаунт, экран входа, PBKDF2 с солью, блокировка после 5 ошибок, выход | готово | `security/PasswordHasher`, `service/AuthService`, `setup.fxml`, `login.fxml`, кнопка Log out; подробно в [SECURITY.md](SECURITY.md); тесты `AuthServiceTest`, `PasswordHasherTest` |
-| AES-GCM для двух чувствительных столбцов, ключ из пароля (только в памяти) | в работе | — |
+| AES-GCM для двух чувствительных столбцов, ключ из пароля (только в памяти) | готово | `members.email`, `trees.location`; `security/FieldCipher`, ключ в `Session`, затирается при выходе; [SECURITY.md](SECURITY.md); тесты `FieldCipherTest`, `GardenDAOTest.emailAndLocationAreEncryptedInTheFile` |
 | Резервная копия и восстановление в выбранный файл | в работе | — |
 | Установщик .exe (jpackage), работает без Java, база в домашней папке | в работе | база уже в домашней папке; jpackage — позже |
 
