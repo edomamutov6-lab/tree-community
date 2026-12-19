@@ -368,6 +368,30 @@ public class GardenService {
         return cells;
     }
 
+    // ------------------------------------------------------------------ backup and restore
+
+    /** Saves a copy of the whole database to a file the user chose. */
+    public void backup(Path target) {
+        if (target == null) throw new ValidationException("Choose where to save the backup.");
+        if (sameFile(target, dao.getFile())) throw new ValidationException("Choose another file: this is the database itself.");
+        dao.backupTo(target);
+    }
+
+    /**
+     * Replaces all data with a backup. Afterwards the user must log in again, with the password of the
+     * account in that backup (its emails and locations are encrypted with that password's key).
+     */
+    public void restore(Path backup) {
+        if (backup == null) throw new ValidationException("Choose a backup file.");
+        if (!Files.isRegularFile(backup)) throw new ValidationException("The file " + backup.getFileName() + " does not exist.");
+        if (sameFile(backup, dao.getFile())) throw new ValidationException("This is the database itself, not a backup.");
+        dao.restoreFrom(backup);
+    }
+
+    private static boolean sameFile(Path a, Path b) {
+        return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+    }
+
     // ------------------------------------------------------------------ encryption
 
     /** The same trees with their locations decrypted. */
