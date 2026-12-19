@@ -17,7 +17,8 @@ import org.junit.jupiter.api.Test;
  */
 class GardenServiceTest {
 
-    private final GardenService service = new GardenService(new GardenDAO(java.nio.file.Path.of("no-such-folder", "none.db")));
+    private final GardenService service = new GardenService(new GardenDAO(java.nio.file.Path.of("no-such-folder", "none.db")),
+            kg.ec.garden.security.FieldCipher.ofKey(new byte[32]));
     private final Member edo = new Member(1, "Edo", "edo@mail.kg", LocalDate.now());
     private final Tree apple = new Tree(1, "Apple", "Yard", LocalDate.of(2026, 5, 1), 1, "Edo");
 

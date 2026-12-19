@@ -70,8 +70,12 @@ public class GardenApp extends Application {
         FXMLLoader loader = loader("main.fxml");
         Parent root = load(loader);
         MainController main = loader.getController();
-        main.init(new GardenService(dao), dao.getFile().toAbsolutePath().toString(), session,
-                () -> showLogin("You have logged out."));
+        GardenService service = new GardenService(dao, session.cipher());
+        service.encryptPlainValues(); // rows added outside the app (sample-data.sql) get encrypted now
+        main.init(service, dao.getFile().toAbsolutePath().toString(), session, () -> {
+            session.end(); // wipe the AES key
+            showLogin("You have logged out.");
+        });
         show(root);
         stage.setTitle(TITLE + " - " + session.username());
     }

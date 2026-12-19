@@ -16,7 +16,9 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
@@ -80,7 +82,13 @@ public class GardenDAO {
 
     // ------------------------------------------------------------------ set-up
 
-    /** Creates the three tables if they don't exist yet (runs schema.sql). */
+    /** Version of schema.sql, kept in the file with PRAGMA user_version. */
+    public static final int SCHEMA_VERSION = 3;
+
+    /**
+     * Creates the tables if they don't exist yet (runs schema.sql) and marks the file with SCHEMA_VERSION.
+     * A file made by an early test version (before encryption) is refused with an explanation.
+     */
     public void createTables() {
         String script;
         try (InputStream in = GardenDAO.class.getResourceAsStream("/kg/ec/garden/schema.sql")) {
@@ -93,9 +101,22 @@ public class GardenDAO {
             if (!line.strip().startsWith("--")) sql.append(line).append('\n'); // drop comment lines
         }
         try (Connection c = connect(); Statement st = c.createStatement()) {
+            int version;
+            try (ResultSet rs = st.executeQuery("PRAGMA user_version")) {
+                version = rs.next() ? rs.getInt(1) : 0;
+            }
+            boolean hasTables;
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'members'")) {
+                hasTables = rs.next() && rs.getInt(1) > 0;
+            }
+            if (hasTables && version < SCHEMA_VERSION) {
+                throw new DataException("This database file was made by an early test version of Garden Registry. "
+                        + "Rename or delete " + file.toAbsolutePath() + " and start the app again.", null);
+            }
             for (String statement : sql.toString().split(";")) {
                 if (!statement.isBlank()) st.execute(statement);
             }
+            st.execute("PRAGMA user_version = " + SCHEMA_VERSION); // a constant, not user input
         } catch (SQLException e) {
             throw error("create the tables", e);
         }
@@ -158,25 +179,22 @@ public class GardenDAO {
 
     /** All trees, newest first. */
     public List<Tree> getAllTrees() {
-        return searchTrees("", 0);
+        return getTrees(0);
     }
 
     /**
-     * Trees whose species or location contains {@code text} (any case).
-     * memberId 0 = planted by anyone, otherwise only trees planted by that member.
+     * Trees planted by one member (memberId 0 = by anyone), newest first.
+     * The text search is done in Java by GardenService, because the location is encrypted.
      */
-    public List<Tree> searchTrees(String text, int memberId) {
+    public List<Tree> getTrees(int memberId) {
         String sql = "SELECT t.id, t.species, t.location, t.planted_on, t.member_id, m.name "
                 + "FROM trees t JOIN members m ON m.id = t.member_id "
-                + "WHERE (lower(t.species) LIKE ? ESCAPE '\\' OR lower(t.location) LIKE ? ESCAPE '\\') AND (? = 0 OR t.member_id = ?) "
+                + "WHERE ? = 0 OR t.member_id = ? "
                 + "ORDER BY t.planted_on DESC, t.id DESC";
-        String pattern = "%" + text.toLowerCase().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         List<Tree> list = new ArrayList<>();
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setString(1, pattern);
-            ps.setString(2, pattern);
-            ps.setInt(3, memberId);
-            ps.setInt(4, memberId);
+            ps.setInt(1, memberId);
+            ps.setInt(2, memberId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(new Tree(rs.getInt(1), rs.getString(2), rs.getString(3),
@@ -184,7 +202,7 @@ public class GardenDAO {
                 }
             }
         } catch (SQLException e) {
-            throw error("search the trees", e);
+            throw error("load the trees", e);
         }
         return list;
     }
@@ -383,11 +401,24 @@ public class GardenDAO {
                 + "WHERE w.watered_on BETWEEN ? AND ? GROUP BY m.id, m.name ORDER BY SUM(w.liters) DESC, m.name", from, to);
     }
 
-    /** Liters per tree in the period (label "#3 Apple - Park"), most first. */
-    public List<Count> litersByTree(LocalDate from, LocalDate to) {
-        return periodCounts("SELECT '#' || t.id || ' ' || t.species || ' - ' || t.location, SUM(w.liters) "
-                + "FROM waterings w JOIN trees t ON t.id = w.tree_id "
-                + "WHERE w.watered_on BETWEEN ? AND ? GROUP BY t.id ORDER BY SUM(w.liters) DESC, t.id", from, to);
+    /** Liters one tree got in a period; location is still encrypted here. */
+    public record TreeLiters(int treeId, String species, String location, double liters) {}
+
+    /** Liters per tree in the period, most first. */
+    public List<TreeLiters> litersByTree(LocalDate from, LocalDate to) {
+        String sql = "SELECT t.id, t.species, t.location, SUM(w.liters) FROM waterings w JOIN trees t ON t.id = w.tree_id "
+                + "WHERE w.watered_on BETWEEN ? AND ? GROUP BY t.id ORDER BY SUM(w.liters) DESC, t.id";
+        List<TreeLiters> list = new ArrayList<>();
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, text(from));
+            ps.setString(2, text(to));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) list.add(new TreeLiters(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getDouble(4)));
+            }
+        } catch (SQLException e) {
+            throw error("build the report", e);
+        }
+        return list;
     }
 
     private List<Count> periodCounts(String sql, LocalDate from, LocalDate to) {
@@ -404,15 +435,43 @@ public class GardenDAO {
         return list;
     }
 
-    /** True when some member already uses this email (checked before importing). */
-    public boolean emailExists(String email) {
-        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement("SELECT 1 FROM members WHERE email = ?")) {
-            ps.setString(1, email);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
+    // ------------------------------------------------------------------ encrypted columns
+
+    /** id -> email as stored (encrypted, or plain in rows added by sample-data.sql). */
+    public Map<Integer, String> storedEmails() {
+        return idValues("SELECT id, email FROM members ORDER BY id", "load the emails");
+    }
+
+    /** id -> location as stored. */
+    public Map<Integer, String> storedLocations() {
+        return idValues("SELECT id, location FROM trees ORDER BY id", "load the locations");
+    }
+
+    public void setStoredEmail(int memberId, String stored) {
+        setValue("UPDATE members SET email = ? WHERE id = ?", memberId, stored, "save the email");
+    }
+
+    public void setStoredLocation(int treeId, String stored) {
+        setValue("UPDATE trees SET location = ? WHERE id = ?", treeId, stored, "save the location");
+    }
+
+    private Map<Integer, String> idValues(String sql, String action) {
+        Map<Integer, String> map = new LinkedHashMap<>();
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) map.put(rs.getInt(1), rs.getString(2));
         } catch (SQLException e) {
-            throw error("check the email", e);
+            throw error(action, e);
+        }
+        return map;
+    }
+
+    private void setValue(String sql, int id, String value, String action) {
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, value);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw error(action, e);
         }
     }
 
@@ -430,13 +489,14 @@ public class GardenDAO {
     }
 
     /** Saves the account with the hash and salt of its password (never the password itself). */
-    public int addUser(String username, String passwordHash, String salt, int iterations) {
-        String sql = "INSERT INTO users (username, password_hash, salt, iterations) VALUES (?, ?, ?, ?) RETURNING id";
+    public int addUser(String username, String passwordHash, String salt, String keySalt, int iterations) {
+        String sql = "INSERT INTO users (username, password_hash, salt, key_salt, iterations) VALUES (?, ?, ?, ?, ?) RETURNING id";
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, passwordHash);
             ps.setString(3, salt);
-            ps.setInt(4, iterations);
+            ps.setString(4, keySalt);
+            ps.setInt(5, iterations);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
@@ -448,13 +508,13 @@ public class GardenDAO {
 
     /** The account of the app (the first one), or null before it is created. */
     public UserAccount findAccount() {
-        String sql = "SELECT id, username, password_hash, salt, iterations, failed_logins, locked_until "
+        String sql = "SELECT id, username, password_hash, salt, key_salt, iterations, failed_logins, locked_until "
                 + "FROM users ORDER BY id LIMIT 1";
         try (Connection c = connect(); PreparedStatement ps = c.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
             if (!rs.next()) return null;
-            String locked = rs.getString(7);
-            return new UserAccount(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5),
-                    rs.getInt(6), locked == null ? null : LocalDateTime.parse(locked));
+            String locked = rs.getString(8);
+            return new UserAccount(rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5),
+                    rs.getInt(6), rs.getInt(7), locked == null ? null : LocalDateTime.parse(locked));
         } catch (SQLException e) {
             throw error("load the account", e);
         }
@@ -504,7 +564,7 @@ public class GardenDAO {
             reason = e.getMessage();
         } else {
             reason = switch (code) {
-                case SQLITE_CONSTRAINT_UNIQUE, SQLITE_CONSTRAINT_PRIMARYKEY -> "This email is already used by another member.";
+                case SQLITE_CONSTRAINT_UNIQUE, SQLITE_CONSTRAINT_PRIMARYKEY -> "This value is already used.";
                 case SQLITE_CONSTRAINT_FOREIGNKEY -> action.startsWith("delete")
                         ? "It is still used by other records (for example a member who planted trees). Delete those first."
                         : "The selected member or tree no longer exists. Refresh the list and try again.";

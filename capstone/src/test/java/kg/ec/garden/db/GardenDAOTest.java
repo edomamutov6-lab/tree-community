@@ -13,6 +13,7 @@ import java.util.List;
 import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
+import kg.ec.garden.security.FieldCipher;
 import kg.ec.garden.service.GardenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,7 @@ class GardenDAOTest {
     @BeforeEach void emptyDatabase() {
         dao = new GardenDAO(folder.resolve("test.db"));
         dao.createTables();
-        service = new GardenService(dao);
+        service = new GardenService(dao, FieldCipher.ofKey(new byte[32]));
     }
 
     @Test void addAndListMembers() {
@@ -46,8 +47,9 @@ class GardenDAOTest {
 
     @Test void sameEmailTwiceGivesAClearMessage() {
         service.addMember("Edo", "edo@mail.kg");
-        DataException e = assertThrows(DataException.class, () -> service.addMember("Edo 2", "EDO@mail.kg"));
-        assertTrue(e.getMessage().contains("already used"), e.getMessage());
+        // encrypted emails all look different, so the check is in GardenService, before the database
+        var e = assertThrows(kg.ec.garden.service.ValidationException.class, () -> service.addMember("Edo 2", "EDO@mail.kg"));
+        assertTrue(e.getMessage().contains("already used by Edo"), e.getMessage());
     }
 
     @Test void treesWateringsAndTotals() {
@@ -135,13 +137,14 @@ class GardenDAOTest {
     @Test void accountAndLoginState() {
         assertEquals(0, dao.countUsers());
         assertEquals(null, dao.findAccount(), "no account before the first start");
-        int id = dao.addUser("edo", "HASH", "SALT", 1000);
+        int id = dao.addUser("edo", "HASH", "SALT", "KEYSALT", 1000);
         assertEquals(1, dao.countUsers());
         kg.ec.garden.model.UserAccount a = dao.findAccount();
         assertEquals(id, a.id());
         assertEquals("edo", a.username());
         assertEquals("HASH", a.passwordHash());
         assertEquals("SALT", a.salt());
+        assertEquals("KEYSALT", a.keySalt());
         assertEquals(1000, a.iterations());
         assertEquals(0, a.failedLogins());
         assertEquals(null, a.lockedUntil());
@@ -152,7 +155,7 @@ class GardenDAOTest {
         assertEquals(until, dao.findAccount().lockedUntil());
         dao.saveLoginState(id, 0, null);
         assertEquals(null, dao.findAccount().lockedUntil());
-        assertThrows(DataException.class, () -> dao.addUser("edo", "H", "S", 1), "user name is unique");
+        assertThrows(DataException.class, () -> dao.addUser("edo", "H", "S", "K", 1), "user name is unique");
     }
 
     @Test void editMemberAndTree() {
@@ -161,7 +164,9 @@ class GardenDAOTest {
         Member renamed = service.updateMember(edo, " Eldiyar ", "ELDIYAR@mail.kg");
         assertEquals("Eldiyar", renamed.getName());
         assertEquals("eldiyar@mail.kg", service.members().stream().filter(m -> m.getId() == edo.getId()).findFirst().orElseThrow().getEmail());
-        assertThrows(DataException.class, () -> service.updateMember(renamed, "Eldiyar", "ann@mail.kg"), "email of another member");
+        assertThrows(kg.ec.garden.service.ValidationException.class,
+                () -> service.updateMember(renamed, "Eldiyar", "ann@mail.kg"), "email of another member");
+        service.updateMember(renamed, "Eldiyar", "eldiyar@mail.kg"); // keeping your own email is fine
 
         service.addTree("Aple", "Yard", LocalDate.now().minusDays(10), edo);
         Tree tree = service.trees().get(0);

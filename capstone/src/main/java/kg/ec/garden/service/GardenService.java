@@ -14,6 +14,7 @@ import kg.ec.garden.model.Member;
 import kg.ec.garden.model.Report;
 import kg.ec.garden.model.Tree;
 import kg.ec.garden.model.Watering;
+import kg.ec.garden.security.FieldCipher;
 
 /**
  * Business layer between the screens and the database: checks every input first,
@@ -31,10 +32,20 @@ public class GardenService {
     /** Simple email check: something@something.domain, no spaces. */
     private static final String EMAIL = "[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}";
 
-    private final GardenDAO dao;
+    /** Column names, also used as AES-GCM associated data. */
+    static final String EMAIL_COLUMN = "members.email";
+    static final String LOCATION_COLUMN = "trees.location";
 
-    public GardenService(GardenDAO dao) {
+    private final GardenDAO dao;
+    private final FieldCipher cipher;
+
+    /**
+     * @param cipher the AES-GCM key of the logged-in user: emails and locations are encrypted with it
+     *               before they reach the DAO, and decrypted after they come back
+     */
+    public GardenService(GardenDAO dao, FieldCipher cipher) {
         this.dao = dao;
+        this.cipher = cipher;
     }
 
     // ------------------------------------------------------------------ members
@@ -42,7 +53,8 @@ public class GardenService {
     public Member addMember(String name, String email) {
         String n = required(name, "Name", MAX_NAME);
         String e = email(email);
-        int id = dao.addMember(n, e);
+        checkEmailFree(e, 0);
+        int id = dao.addMember(n, cipher.encrypt(e, EMAIL_COLUMN));
         return new Member(id, n, e, LocalDate.now());
     }
 
@@ -51,12 +63,30 @@ public class GardenService {
         if (m == null) throw new ValidationException("Select a member in the list first.");
         String n = required(name, "Name", MAX_NAME);
         String e = email(email);
-        if (!dao.updateMember(m.getId(), n, e)) throw new ValidationException("Member #" + m.getId() + " was not found. Refresh the list.");
+        checkEmailFree(e, m.getId());
+        if (!dao.updateMember(m.getId(), n, cipher.encrypt(e, EMAIL_COLUMN))) throw new ValidationException("Member #" + m.getId() + " was not found. Refresh the list.");
         return new Member(m.getId(), n, e, m.getJoinedOn());
     }
 
+    /** All members with their emails decrypted. */
     public List<Member> members() {
-        return dao.getAllMembers();
+        List<Member> list = new ArrayList<>();
+        for (Member m : dao.getAllMembers()) {
+            list.add(new Member(m.getId(), m.getName(), cipher.decrypt(m.getEmail(), EMAIL_COLUMN), m.getJoinedOn()));
+        }
+        return list;
+    }
+
+    /**
+     * One email = one member. The database can't check this (every encryption of the same email looks different),
+     * so it is checked here on the decrypted emails. exceptId = the member being edited (0 for a new one).
+     */
+    private void checkEmailFree(String email, int exceptId) {
+        for (Member m : members()) {
+            if (m.getId() != exceptId && m.getEmail().equals(email)) {
+                throw new ValidationException("This email is already used by " + m.getName() + ".");
+            }
+        }
     }
 
     public void deleteMember(Member m) {
@@ -71,7 +101,7 @@ public class GardenService {
         String l = required(location, "Location", MAX_LOCATION);
         LocalDate d = pastDate(plantedOn, "Planting date");
         if (plantedBy == null) throw new ValidationException("Choose who planted the tree.");
-        return dao.addTree(s, l, d, plantedBy.getId());
+        return dao.addTree(s, cipher.encrypt(l, LOCATION_COLUMN), d, plantedBy.getId());
     }
 
     /** Saves changes to an existing tree. The new planting date can't be after its first watering. */
@@ -85,20 +115,28 @@ public class GardenService {
         if (first != null && d.isAfter(first)) {
             throw new ValidationException("This tree was first watered on " + first + ", so it was planted on that day or earlier.");
         }
-        if (!dao.updateTree(t.getId(), s, l, d, plantedBy.getId())) {
+        if (!dao.updateTree(t.getId(), s, cipher.encrypt(l, LOCATION_COLUMN), d, plantedBy.getId())) {
             throw new ValidationException("Tree #" + t.getId() + " was not found. Refresh the list.");
         }
     }
 
     public List<Tree> trees() {
-        return dao.getAllTrees();
+        return open(dao.getAllTrees());
     }
 
     /** text may be empty (all trees); plantedBy null = anyone. */
     public List<Tree> searchTrees(String text, Member plantedBy) {
         String t = text == null ? "" : text.strip();
         if (t.length() > MAX_LOCATION) throw new ValidationException("Search text is too long.");
-        return dao.searchTrees(t, plantedBy == null ? 0 : plantedBy.getId());
+        String find = t.toLowerCase();
+        List<Tree> found = new ArrayList<>();
+        // the location is encrypted, so SQL can't search it: the member filter is SQL, the text is matched here
+        for (Tree tree : open(dao.getTrees(plantedBy == null ? 0 : plantedBy.getId()))) {
+            if (tree.getSpecies().toLowerCase().contains(find) || tree.getLocation().toLowerCase().contains(find)) {
+                found.add(tree);
+            }
+        }
+        return found;
     }
 
     public void deleteTree(Tree t) {
@@ -144,7 +182,7 @@ public class GardenService {
 
     /** Trees not watered for a week (or never): the "needs water" list. */
     public List<Tree> thirstyTrees() {
-        return dao.thirstyTrees(7);
+        return open(dao.thirstyTrees(7));
     }
 
     /**
@@ -192,7 +230,17 @@ public class GardenService {
         }
         double[] t = dao.periodTotals(from, to);
         return new Report(from, to, (int) t[0], t[1], (int) t[2], (int) t[3],
-                dao.litersByWeek(from, to), dao.litersByMember(from, to), dao.litersByTree(from, to));
+                dao.litersByWeek(from, to), dao.litersByMember(from, to), litersByTree(from, to));
+    }
+
+    /** Liters per tree with a readable label "#3 Apple - Park" (the location is decrypted here). */
+    private List<GardenDAO.Count> litersByTree(LocalDate from, LocalDate to) {
+        List<GardenDAO.Count> list = new ArrayList<>();
+        for (GardenDAO.TreeLiters t : dao.litersByTree(from, to)) {
+            String label = "#" + t.treeId() + " " + t.species() + " - " + cipher.decrypt(t.location(), LOCATION_COLUMN);
+            list.add(new GardenDAO.Count(label, t.liters()));
+        }
+        return list;
     }
 
     /** Writes the report as a CSV file: a summary block, then liters per member and per tree. */
@@ -258,7 +306,7 @@ public class GardenService {
             }
             try {
                 String email = email(cells.get(1));
-                if (seen.contains(email) || dao.emailExists(email)) {
+                if (seen.contains(email) || members().stream().anyMatch(m -> m.getEmail().equals(email))) {
                     problems.add(where + email + " is already used.");
                     continue;
                 }
@@ -299,6 +347,39 @@ public class GardenService {
         }
         cells.add(cell.toString().strip());
         return cells;
+    }
+
+    // ------------------------------------------------------------------ encryption
+
+    /** The same trees with their locations decrypted. */
+    private List<Tree> open(List<Tree> stored) {
+        List<Tree> list = new ArrayList<>();
+        for (Tree t : stored) {
+            list.add(new Tree(t.getId(), t.getSpecies(), cipher.decrypt(t.getLocation(), LOCATION_COLUMN),
+                    t.getPlantedOn(), t.getMemberId(), t.getMemberName()));
+        }
+        return list;
+    }
+
+    /**
+     * Encrypts emails and locations that are still plain text, for example rows added with sample-data.sql.
+     * Called after every login; returns how many values were encrypted.
+     */
+    public int encryptPlainValues() {
+        int count = 0;
+        for (var e : dao.storedEmails().entrySet()) {
+            if (!FieldCipher.isEncrypted(e.getValue())) {
+                dao.setStoredEmail(e.getKey(), cipher.encrypt(e.getValue(), EMAIL_COLUMN));
+                count++;
+            }
+        }
+        for (var e : dao.storedLocations().entrySet()) {
+            if (!FieldCipher.isEncrypted(e.getValue())) {
+                dao.setStoredLocation(e.getKey(), cipher.encrypt(e.getValue(), LOCATION_COLUMN));
+                count++;
+            }
+        }
+        return count;
     }
 
     // ------------------------------------------------------------------ checks
