@@ -222,6 +222,34 @@ class GardenDAOTest {
         assertTrue(late.getMessage().contains("first watered"), late.getMessage());
     }
 
+    @Test void editAndDeleteAWatering() {
+        Member edo = service.addMember("Edo", "edo@mail.kg");
+        Member ann = service.addMember("Ann", "ann@mail.kg");
+        service.addTree("Apple", "Yard", LocalDate.now().minusDays(10), edo);
+        service.addTree("Pine", "Park", LocalDate.now().minusDays(10), ann);
+        Tree apple = service.searchTrees("apple", null).get(0);
+        Tree pine = service.searchTrees("pine", null).get(0);
+        service.addWatering(apple, edo, LocalDate.now(), "2");
+        Watering w = service.waterings(null).get(0);
+
+        service.updateWatering(w, pine, ann, LocalDate.now().minusDays(1), "3,5");
+        Watering changed = service.waterings(null).get(0);
+        assertEquals(pine.getId(), changed.getTreeId());
+        assertEquals("Ann", changed.getMemberName());
+        assertEquals(LocalDate.now().minusDays(1), changed.getWateredOn());
+        assertEquals(0, new BigDecimal("3.5").compareTo(changed.getLiters()));
+        assertThrows(kg.ec.garden.service.ValidationException.class,
+                () -> service.updateWatering(changed, pine, ann, LocalDate.now().minusDays(11), "1"), "before planting");
+        assertThrows(kg.ec.garden.service.ValidationException.class,
+                () -> service.updateWatering(changed, pine, ann, LocalDate.now(), "two"));
+
+        service.deleteWatering(changed);
+        assertTrue(service.waterings(null).isEmpty());
+        var gone = assertThrows(kg.ec.garden.service.ValidationException.class, () -> service.deleteWatering(changed));
+        assertTrue(gone.getMessage().contains("was not found"));
+        assertThrows(kg.ec.garden.service.ValidationException.class, () -> service.updateWatering(null, pine, ann, LocalDate.now(), "1"));
+    }
+
     @Test void dashboardNumbers() {
         Member edo = service.addMember("Edo", "edo@mail.kg");
         Member ann = service.addMember("Ann", "ann@mail.kg");
