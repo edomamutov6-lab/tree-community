@@ -10,13 +10,13 @@
 | SQLite через JDBC | готово | `db/GardenDAO.java`, драйвер `org.xerial:sqlite-jdbc`; файл `~/.garden-registry/garden.db` |
 | `PreparedStatement` для каждого значения в SQL | готово | все запросы в `GardenDAO` — `?`-параметры (единственная константа без `?` — `PRAGMA user_version = 3`) |
 | Две связанные таблицы с JOIN | готово | `trees.member_id → members.id`, `waterings.tree_id → trees.id`; JOIN в `searchTrees`, `getWaterings`, `thirstyTrees`, отчётах |
-| Полный CRUD | частично | участники и деревья: добавить, список, изменить, удалить; поливы: пока только добавить и список |
+| Полный CRUD | готово | участники, деревья и поливы: добавить, список, изменить (клик по строке), удалить (с подтверждением); тесты `GardenDAOTest.editAndDeleteAWatering` и др. |
 | Поиск | готово | вкладка Search: по виду или месту и по участнику; быстрый фильтр на вкладке Members |
 | Проверка ввода | готово | `service/GardenService.java`; тесты `GardenServiceTest` |
 | Отчёт | готово | вкладка Reports: период, график по неделям, итоги, экспорт CSV |
 | Вход: первый аккаунт, экран входа, PBKDF2 с солью, блокировка после 5 ошибок, выход | готово | `security/PasswordHasher`, `service/AuthService`, `setup.fxml`, `login.fxml`, кнопка Log out; подробно в [SECURITY.md](SECURITY.md); тесты `AuthServiceTest`, `PasswordHasherTest` |
 | AES-GCM для двух чувствительных столбцов, ключ из пароля (только в памяти) | готово | `members.email`, `trees.location`; `security/FieldCipher`, ключ в `Session`, затирается при выходе; [SECURITY.md](SECURITY.md); тесты `FieldCipherTest`, `GardenDAOTest.emailAndLocationAreEncryptedInTheFile` |
-| Резервная копия и восстановление в выбранный файл | в работе | — |
+| Резервная копия и восстановление в выбранный файл | готово | меню Database: `MainController.onBackup/onRestore`, `GardenDAO.backupTo/restoreFrom` (`VACUUM INTO`, проверка файла, `garden.db.before-restore`); тесты `BackupTest` |
 | Установщик .exe (jpackage), работает без Java, база в домашней папке | в работе | база уже в домашней папке; jpackage — позже |
 
 ## Что сдаётся
