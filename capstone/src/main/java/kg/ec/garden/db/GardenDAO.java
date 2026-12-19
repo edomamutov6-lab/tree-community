@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -16,6 +17,7 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -550,6 +552,87 @@ public class GardenDAO {
             ps.executeUpdate();
         } catch (SQLException e) {
             throw error("save the login state", e);
+        }
+    }
+
+    // ------------------------------------------------------------------ backup and restore
+
+    /** First 16 bytes of every SQLite database file. */
+    private static final byte[] SQLITE_HEADER = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
+
+    /**
+     * Writes a full copy of the database to target with SQLite's VACUUM INTO (a consistent copy, even while the app runs).
+     * The emails and locations stay encrypted in the copy; the account and its password hash are in it too.
+     * An existing target file is replaced (the file chooser has already asked).
+     */
+    public void backupTo(Path target) {
+        try {
+            Files.deleteIfExists(target); // VACUUM INTO refuses to overwrite
+        } catch (IOException e) {
+            throw new DataException("Could not replace " + target + ": " + e.getMessage(), e);
+        }
+        try (Connection c = connect(); PreparedStatement ps = c.prepareStatement("VACUUM INTO ?")) {
+            ps.setString(1, target.toAbsolutePath().toString());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw error("write the backup", e);
+        }
+    }
+
+    /**
+     * Replaces the database with a backup. The backup is copied to a temporary file and checked there first
+     * (SQLite file, not damaged, made by this version, has the account), so a wrong file changes nothing.
+     * The current database is kept next to it as garden.db.before-restore, in case the wrong backup was chosen.
+     */
+    public void restoreFrom(Path backup) {
+        Path folder = file.toAbsolutePath().getParent();
+        Path temp = folder.resolve(file.getFileName() + ".restoring");
+        try {
+            Files.copy(backup, temp, StandardCopyOption.REPLACE_EXISTING);
+            checkBackup(temp);
+            if (Files.exists(file)) backupTo(folder.resolve(file.getFileName() + ".before-restore"));
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new DataException("Could not restore " + backup.getFileName() + ": " + e.getMessage(), e);
+        } finally {
+            try {
+                Files.deleteIfExists(temp);
+            } catch (IOException ignored) {
+                // only a leftover temporary file
+            }
+        }
+    }
+
+    /** Throws a DataException with the reason when the file is not a usable Garden Registry backup. */
+    static void checkBackup(Path candidate) throws IOException {
+        byte[] head;
+        try (InputStream in = Files.newInputStream(candidate)) {
+            head = in.readNBytes(SQLITE_HEADER.length);
+        }
+        if (!Arrays.equals(head, SQLITE_HEADER)) {
+            throw new DataException("This file is not a Garden Registry backup (it is not a SQLite database).", null);
+        }
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + candidate.toAbsolutePath());
+             Statement st = c.createStatement()) {
+            try (ResultSet rs = st.executeQuery("PRAGMA integrity_check")) {
+                if (!rs.next() || !"ok".equals(rs.getString(1))) {
+                    throw new DataException("The backup file is damaged (SQLite integrity check failed).", null);
+                }
+            }
+            try (ResultSet rs = st.executeQuery("PRAGMA user_version")) {
+                if (!rs.next() || rs.getInt(1) != SCHEMA_VERSION) {
+                    throw new DataException("This backup was made by another version of Garden Registry.", null);
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' "
+                    + "AND name IN ('members', 'trees', 'waterings', 'users')")) {
+                if (!rs.next() || rs.getInt(1) != 4) throw new DataException("This backup has no Garden Registry tables.", null);
+            }
+            try (ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM users")) {
+                if (!rs.next() || rs.getInt(1) != 1) throw new DataException("This backup has no account in it.", null);
+            }
+        } catch (SQLException e) {
+            throw error("read the backup", e);
         }
     }
 
