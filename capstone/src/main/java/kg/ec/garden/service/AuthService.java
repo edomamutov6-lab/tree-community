@@ -98,12 +98,12 @@ public class AuthService {
             if (failed >= MAX_ATTEMPTS) {
                 LocalDateTime until = now.plus(LOCK_TIME).withNano(0);
                 dao.saveLoginState(account.id(), failed, until);
-                throw new ValidationException("Wrong user name or password " + MAX_ATTEMPTS + " times. Login is locked for "
+                throw new ValidationException("Invalid username or password. Login is locked for "
                         + LOCK_TIME.toSeconds() + " seconds, until " + TIME.format(until) + ".");
             }
             dao.saveLoginState(account.id(), failed, null);
             int left = MAX_ATTEMPTS - failed;
-            throw new ValidationException("Wrong user name or password. " + left + (left == 1 ? " attempt" : " attempts") + " left.");
+            throw new ValidationException("Invalid username or password. " + left + (left == 1 ? " attempt" : " attempts") + " left.");
         } finally {
             wipe(password);
         }

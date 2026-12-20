@@ -85,6 +85,16 @@ class AuthServiceTest {
         assertEquals(0, dao.findAccount().failedLogins(), "a good login resets the count");
     }
 
+    @Test void wrongNameAndWrongPasswordGiveTheSameMessage() {
+        create();
+        ValidationException badName = assertThrows(ValidationException.class,
+                () -> auth.login("someone", "garden2026".toCharArray()));
+        ValidationException badPassword = assertThrows(ValidationException.class,
+                () -> auth.login("edo", "wrong-pass1".toCharArray()));
+        assertEquals("Invalid username or password. 4 attempts left.", badName.getMessage());
+        assertEquals("Invalid username or password. 3 attempts left.", badPassword.getMessage());
+    }
+
     @Test void fiveWrongPasswordsLockForThirtySeconds() {
         create();
         for (int i = 1; i < AuthService.MAX_ATTEMPTS; i++) {
