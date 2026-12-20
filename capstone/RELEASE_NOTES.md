@@ -11,7 +11,7 @@ Java 25 + JavaFX + SQLite (JDBC).
 Uninstall: Settings → Apps → Installed apps → Garden Registry → Uninstall (the data folder stays).
 
 ## What it can do
-- Account with salted PBKDF2 password hash, lockout for 5 minutes after 5 wrong passwords, logout.
+- Account with salted PBKDF2 password hash, lockout for 30 seconds after 5 wrong passwords, logout.
 - Member emails and tree locations encrypted with AES-256-GCM; the key comes from your password and stays in memory.
 - Members, trees and waterings: add, list, edit, delete; search; dashboard; watering report with CSV export.
 - Database → Back up / Restore from backup.
