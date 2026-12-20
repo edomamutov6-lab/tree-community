@@ -1,6 +1,7 @@
 # Garden Registry: builds the Windows installer target\installer\Garden Registry-<version>.exe
 #
-# Needs on this PC: JDK 25 (with jpackage), Maven, and WiX Toolset 3.14 (https://wixtoolset.org) for the .exe.
+# Needs on this PC: JDK 25 (with jpackage) and WiX Toolset 3.14 (https://wixtoolset.org) for the .exe.
+# Maven is not needed: mvnw.cmd (the Maven wrapper) downloads the right version once.
 # The installer contains its own Java runtime, so the PC where it is installed does not need Java.
 #
 # Usage (PowerShell, in the capstone folder):
@@ -10,16 +11,16 @@ param([switch]$SkipTests)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
-foreach ($tool in 'mvn', 'jpackage') {
+foreach ($tool in 'jpackage') {
     if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
-        throw "$tool was not found on PATH. Install JDK 25 and Maven (see README.md)."
+        throw "$tool was not found on PATH. Install JDK 25 (see README.md)."
     }
 }
 
 # 1. the runnable jar (JavaFX and the SQLite driver inside)
 $mvnArgs = @('-q', 'clean', 'package')
 if ($SkipTests) { $mvnArgs += '-DskipTests' }
-& mvn @mvnArgs
+& .\mvnw.cmd @mvnArgs
 if ($LASTEXITCODE -ne 0) { throw 'Maven build failed.' }
 
 # 2. the version comes from pom.xml, e.g. 1.0.0
