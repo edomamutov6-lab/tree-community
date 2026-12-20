@@ -9,11 +9,21 @@
 
 **Резервная копия:** меню **Database → Back up...** сохраняет всю базу в выбранный файл, **Restore from backup...** возвращает её (файл сначала проверяется, текущая база сохраняется как `garden.db.before-restore`).
 
-> В работе (по новому заданию Capstone): установщик .exe. Состояние — в [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+> Установщик .exe собирается `build-installer.ps1` (jpackage) и на GitHub Actions — см. «Установка на Windows». Состояние — в [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
-## Быстрый старт
+## Установка на Windows (без Java)
+1. Скачай `Garden Registry-1.0.0.exe` со страницы **Releases** этого репозитория.
+2. Запусти его. Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
+3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика.
+4. База создаётся в `%USERPROFILE%\.garden-registry\garden.db`.
+
+**Удаление:** Параметры → Приложения → Установленные приложения → Garden Registry → Удалить. Файл базы в `%USERPROFILE%\.garden-registry` при этом **остаётся** (вдруг данные ещё нужны) — удали папку вручную, если они не нужны.
+
+**Собрать установщик самому:** нужны JDK 25, Maven и WiX Toolset 3.14. В PowerShell в папке `capstone`: `.\build-installer.ps1` → `target\installer\Garden Registry-<версия>.exe`. Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; для тега `v1.0.0` установщик прикрепляется к Release.
+
+## Быстрый старт (для разработки)
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net) и **Maven 3.9+**.
 2. В папке `capstone`: `mvn javafx:run` — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
 3. Тесты: `mvn clean verify` — `Tests run: 77, Failures: 0`.
