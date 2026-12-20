@@ -32,7 +32,7 @@
 | Формат в базе | `v1:` + Base64(IV + шифротекст + тег) | `FieldCipher.encrypt` |
 | Associated data | имя столбца (`members.email`), поэтому значение, переставленное в другой столбец, не расшифруется | `FieldCipher.encrypt/decrypt` |
 | Ключ | PBKDF2-HMAC-SHA256(пароль, `users.key_salt`, 600 000 итераций) → 256 бит. Соль ключа **отдельная** от соли хеша, поэтому ключ нельзя получить из того, что лежит в базе | `AuthService.login`, `FieldCipher.fromPassword` |
-| Ключ только в памяти | ключ живёт в объекте `Session`; в базе и на диске его нет. **Log out** затирает байты ключа нулями (`Session.end` → `FieldCipher.forget`) | `GardenApp.showMain` |
+| Ключ только в памяти | ключ живёт в объекте `Session`; в базе и на диске его нет. **Log out** сначала очищает все вкладки (таблицы, списки, графики, поля форм: `MainController.leave` → `clear()` каждой вкладки), потом затирает байты ключа нулями (`Session.end` → `FieldCipher.forget`) | `MainController.leave`, `GardenApp.showMain` |
 | Где шифруется | в `GardenService`: перед передачей в DAO шифруется, после чтения расшифровывается. DAO и SQL видят только `v1:...` | `GardenService.members`, `addMember`, `open(...)` |
 | Подделка | если кто-то изменит байт в файле, GCM-тег не совпадёт → понятная ошибка вместо мусора | `FieldCipher.CryptoException` |
 | Старые незашифрованные строки | например из `sample-data.sql`: после входа `encryptPlainValues` шифрует всё, что не начинается с `v1:` | `GardenService.encryptPlainValues` |
