@@ -24,19 +24,19 @@ if ($LASTEXITCODE -ne 0) { throw 'Maven build failed.' }
 
 # 2. the version comes from pom.xml, e.g. 1.0.0
 $version = ([xml](Get-Content pom.xml)).project.version
-$input = 'target\installer-input'
-New-Item -ItemType Directory -Force $input | Out-Null
-Copy-Item target\garden-registry-app.jar $input -Force
+$inputDir = 'target\installer-input'
+New-Item -ItemType Directory -Force $inputDir | Out-Null
+Copy-Item target\garden-registry-app.jar $inputDir -Force
 
 # 3. jpackage: a per-user install (no administrator needed), Start menu entry and desktop shortcut.
 #    The same upgrade UUID in every version lets a newer installer replace an older one.
 jpackage --type exe `
     --name 'Garden Registry' `
     --app-version $version `
-    --vendor 'Edo Mamutov' `
+    --vendor 'Garden Registry' `
     --description 'Garden Registry: members, trees and waterings (JavaFX + SQLite)' `
     --icon installer\garden.ico `
-    --input $input `
+    --input $inputDir `
     --main-jar garden-registry-app.jar `
     --main-class kg.ec.garden.Launcher `
     --java-options '--enable-native-access=ALL-UNNAMED' `
