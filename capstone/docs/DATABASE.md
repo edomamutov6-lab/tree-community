@@ -1,7 +1,7 @@
 # База данных Garden Registry
 
 SQLite, 3 таблицы с данными и таблица аккаунта `users`, один файл: `%USERPROFILE%\.garden-registry\garden.db` (на Windows `C:\Users\ИМЯ\.garden-registry\garden.db`).
-Скрипт: `src/main/resources/kg/ec/garden/schema.sql` (приложение запускает его само при каждом старте, `IF NOT EXISTS` ничего не удаляет).
+Скрипт: `src/main/resources/kg/ecla/garden/schema.sql` (приложение запускает его само при каждом старте, `IF NOT EXISTS` ничего не удаляет).
 Другой файл можно выбрать при запуске: `java -Dgarden.db=путь\к\файлу.db -jar garden-registry-app.jar`.
 
 В SQLite нет типа DATE, поэтому даты хранятся как текст `yyyy-mm-dd` — так они правильно сортируются и сравниваются.

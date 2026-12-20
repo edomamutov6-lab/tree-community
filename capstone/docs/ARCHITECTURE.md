@@ -3,11 +3,11 @@
 ## Слои
 | Слой | Пакет | Что делает | Чего не делает |
 |------|-------|-----------|----------------|
-| UI | `kg.ec.garden.controller` + `resources/kg/ec/garden/*.fxml` | показывает формы, реагирует на кнопки, выводит сообщения | не пишет SQL, не проверяет правила |
-| Бизнес-логика | `kg.ec.garden.service` | проверяет ввод, вход и блокировку (`AuthService`), шифрует и расшифровывает email и место, считает отчёты, читает и пишет CSV | не знает про окна |
-| Данные | `kg.ec.garden.db` | открывает соединение, выполняет запросы (`PreparedStatement`) | не проверяет, что ввёл пользователь |
-| Безопасность | `kg.ec.garden.security` | PBKDF2-хеш пароля (`PasswordHasher`), AES-GCM для столбцов (`FieldCipher`), кто вошёл и его ключ (`Session`) | не ходит в базу |
-| Модель | `kg.ec.garden.model` | простые классы `Member`, `Tree`, `Watering`, `Report` | без логики и наследования |
+| UI | `kg.ecla.garden.controller` + `resources/kg/ecla/garden/*.fxml` | показывает формы, реагирует на кнопки, выводит сообщения | не пишет SQL, не проверяет правила |
+| Бизнес-логика | `kg.ecla.garden.service` | проверяет ввод, вход и блокировку (`AuthService`), шифрует и расшифровывает email и место, считает отчёты, читает и пишет CSV | не знает про окна |
+| Данные | `kg.ecla.garden.db` | открывает соединение, выполняет запросы (`PreparedStatement`) | не проверяет, что ввёл пользователь |
+| Безопасность | `kg.ecla.garden.security` | PBKDF2-хеш пароля (`PasswordHasher`), AES-GCM для столбцов (`FieldCipher`), кто вошёл и его ключ (`Session`) | не ходит в базу |
+| Модель | `kg.ecla.garden.model` | простые классы `Member`, `Tree`, `Watering`, `Report` | без логики и наследования |
 
 ## Как проходит одно действие (пример: «Add member»)
 1. `members.fxml`: кнопка `Add member` → `onAction="#onAdd"`.
