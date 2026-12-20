@@ -92,8 +92,23 @@ public class MainController {
     /** Logout: the session and all screens with data are dropped, the login screen comes back. */
     @FXML private void onLogout() {
         if (Messages.confirm("Log out of Garden Registry?")) {
-            onLogout.accept("You have logged out.");
+            leave("You have logged out.");
         }
+    }
+
+    /**
+     * Clears every tab (tables, lists, charts, form fields) and drops the service, then goes to the login screen,
+     * where the AES key is wiped. Nothing the user saw stays in memory through these screens.
+     */
+    private void leave(String message) {
+        dashboardController.clear();
+        membersController.clear();
+        treesController.clear();
+        wateringsController.clear();
+        searchController.clear();
+        reportsController.clear();
+        service = null;
+        onLogout.accept(message);
     }
 
     /** Database > Back up...: a full copy of the database into a file the user chooses. */
@@ -127,7 +142,7 @@ public class MainController {
         try {
             service.restore(file.toPath());
             // the backup has its own account and key, so the current session can't read it: log in again
-            onLogout.accept("Backup restored. Log in with the password you had when the backup was made.");
+            leave("Backup restored. Log in with the password you had when the backup was made.");
         } catch (RuntimeException e) {
             error("Restore failed", e);
         }
