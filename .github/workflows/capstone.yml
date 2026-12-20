@@ -28,7 +28,7 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Tests (SQLite, no server needed)
-        run: mvn -B -q clean verify
+        run: ./mvnw -B -q clean verify
 
   installer:
     needs: test
