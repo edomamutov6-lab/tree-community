@@ -18,7 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** First account, login, lockout after 5 wrong passwords. A movable clock lets the test wait 5 minutes instantly. */
+/** First account, login, lockout after 5 wrong passwords. A movable clock lets the test wait out the lock instantly. */
 class AuthServiceTest {
 
     @TempDir Path folder;
@@ -85,18 +85,18 @@ class AuthServiceTest {
         assertEquals(0, dao.findAccount().failedLogins(), "a good login resets the count");
     }
 
-    @Test void fiveWrongPasswordsLockForFiveMinutes() {
+    @Test void fiveWrongPasswordsLockForThirtySeconds() {
         create();
         for (int i = 1; i < AuthService.MAX_ATTEMPTS; i++) {
             assertThrows(ValidationException.class, () -> auth.login("edo", "wrong-pass1".toCharArray()));
         }
-        assertMessage("locked for 5 minutes, until 04:05:00", () -> auth.login("edo", "wrong-pass1".toCharArray()));
+        assertMessage("locked for 30 seconds, until 04:00:30", () -> auth.login("edo", "wrong-pass1".toCharArray()));
         assertMessage("Try again after", () -> auth.login("edo", "garden2026".toCharArray()));
 
         AuthService afterRestart = new AuthService(dao, clock, 1_000);
         assertMessage("Try again after", () -> afterRestart.login("edo", "garden2026".toCharArray()));
 
-        clock.move(Duration.ofMinutes(4).plusSeconds(59));
+        clock.move(Duration.ofSeconds(29));
         assertMessage("Try again after", () -> auth.login("edo", "garden2026".toCharArray()));
         clock.move(Duration.ofSeconds(1));
         assertEquals("edo", auth.login("edo", "garden2026".toCharArray()).username(), "the lock is over");

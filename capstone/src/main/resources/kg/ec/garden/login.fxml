@@ -7,7 +7,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Login screen: shown before anything else. 5 wrong passwords lock the login for 5 minutes. -->
+<!-- Login screen: shown before anything else. 5 wrong passwords lock the login for 30 seconds. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ec.garden.controller.LoginController"
       spacing="12" alignment="CENTER" prefWidth="460" prefHeight="360" stylesheets="@garden.css">
