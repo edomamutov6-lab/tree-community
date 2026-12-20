@@ -86,4 +86,12 @@ public class DashboardController {
     private static String thirstyLine(Tree t) {
         return t + "   (planted by " + t.getMemberName() + ")";
     }
+
+    /** Logout: removes every value shown on this tab, so nothing of the user stays on screen or in the lists. */
+    void clear() {
+        thirstyList.getItems().clear();
+        speciesChart.getData().clear();
+        litersChart.getData().clear();
+        service = null;
+    }
 }

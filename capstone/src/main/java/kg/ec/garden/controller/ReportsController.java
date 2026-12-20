@@ -120,4 +120,12 @@ public class ReportsController {
     private static String format(double v) {
         return v == Math.rint(v) ? String.valueOf((long) v) : String.format("%.1f", v);
     }
+
+    /** Logout: removes every value shown on this tab, so nothing of the user stays on screen or in the lists. */
+    void clear() {
+        memberTable.getItems().clear();
+        treeTable.getItems().clear();
+        weekChart.getData().clear();
+        service = null;
+    }
 }
