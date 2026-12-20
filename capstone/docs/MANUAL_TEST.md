@@ -59,3 +59,9 @@
 - [ ] Посади дерево → `trees.location` тоже `v1:...`; поиск по месту на вкладке Search находит его.
 - [ ] Загрузи `sample-data.sql` → после входа все email и места стали `v1:...`.
 - [ ] Тот же email второму участнику → «This email is already used by …».
+
+## Установщик (на ПК без Java)
+- [ ] Скачай .exe (артефакт `garden-registry-installer` в GitHub Actions или Release v1.0.0), запусти: без прав администратора, можно выбрать папку.
+- [ ] В меню «Пуск» и на рабочем столе есть Garden Registry, у окна значок с деревом.
+- [ ] Первый запуск: форма Create account; база появилась в `%USERPROFILE%\.garden-registry\garden.db`.
+- [ ] Удаление через Параметры → Приложения: программа удалена, папка `.garden-registry` с данными осталась.
