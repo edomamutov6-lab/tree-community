@@ -6,7 +6,7 @@
 ## Приложение
 | Требование | Состояние | Где |
 |-----------|-----------|-----|
-| Java 25, JavaFX | готово | `pom.xml`: `maven.compiler.release` 25, JavaFX 25; окно и 6 вкладок на FXML (`src/main/resources/kg/ec/garden/*.fxml`) |
+| Java 25, JavaFX | готово | `pom.xml`: `maven.compiler.release` 25, JavaFX 25; окно и 6 вкладок на FXML (`src/main/resources/kg/ecla/garden/*.fxml`) |
 | SQLite через JDBC | готово | `db/GardenDAO.java`, драйвер `org.xerial:sqlite-jdbc`; файл `~/.garden-registry/garden.db` |
 | `PreparedStatement` для каждого значения в SQL | готово | все запросы в `GardenDAO` — `?`-параметры (единственная константа без `?` — `PRAGMA user_version = 3`) |
 | Две связанные таблицы с JOIN | готово | `trees.member_id → members.id`, `waterings.tree_id → trees.id`; JOIN в `searchTrees`, `getWaterings`, `thirstyTrees`, отчётах |

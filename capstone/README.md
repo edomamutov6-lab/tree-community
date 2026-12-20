@@ -93,7 +93,7 @@ SQLite-файл garden.db: members, trees, waterings
 
 ## Где хранятся данные
 Один файл SQLite: **`%USERPROFILE%\.garden-registry\garden.db`** (например `C:\Users\Eldiyar\.garden-registry\garden.db`).
-Папка и таблицы создаются сами при первом запуске (`src/main/resources/kg/ec/garden/schema.sql`), ничего устанавливать не нужно.
+Папка и таблицы создаются сами при первом запуске (`src/main/resources/kg/ecla/garden/schema.sql`), ничего устанавливать не нужно.
 Открыть файл можно в **DB Browser for SQLite**. Подробно о таблицах и запросах — [docs/DATABASE.md](docs/DATABASE.md).
 
 Примерные данные для показа (5 участников, 9 деревьев, 18 поливов): запусти приложение один раз, создай аккаунт, закрой его и выполни (email и места зашифруются при следующем входе)
