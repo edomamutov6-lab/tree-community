@@ -136,4 +136,14 @@ public class MembersController {
             Messages.show(status, e);
         }
     }
+
+    /** Logout: removes every value shown on this tab, so nothing of the user stays on screen or in the lists. */
+    void clear() {
+        filterField.clear();
+        nameField.clear();
+        emailField.clear();
+        table.setItems(FXCollections.observableArrayList()); // the shown list is a read-only filtered view
+        shown = new FilteredList<>(FXCollections.observableArrayList());
+        service = null;
+    }
 }

@@ -114,4 +114,14 @@ public class SearchController {
             Messages.show(status, e);
         }
     }
+
+    /** Logout: removes every value shown on this tab, so nothing of the user stays on screen or in the lists. */
+    void clear() {
+        results.getItems().clear();
+        history.getItems().clear();
+        memberBox.getItems().clear();
+        searchField.clear();
+        details.setText("");
+        service = null;
+    }
 }

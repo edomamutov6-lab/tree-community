@@ -112,4 +112,13 @@ public class TreesController {
             Messages.show(status, e);
         }
     }
+
+    /** Logout: removes every value shown on this tab, so nothing of the user stays on screen or in the lists. */
+    void clear() {
+        table.getItems().clear();
+        memberBox.getItems().clear();
+        speciesField.clear();
+        locationField.clear();
+        service = null;
+    }
 }
