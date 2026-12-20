@@ -7,7 +7,7 @@
 | Вход до всего остального | вкладки с данными (`main.fxml`) создаются только после правильного пароля | `GardenApp.showMain` вызывается из `LoginController` / `SetupController` |
 | Хранение пароля | только хеш **PBKDF2-HMAC-SHA256**, 600 000 итераций, случайная соль 16 байт для аккаунта, результат 256 бит; соль и хеш — Base64 в `users.salt`, `users.password_hash` | `security/PasswordHasher`, `AuthService.createAccount` |
 | Проверка пароля | тот же PBKDF2 с сохранённой солью, сравнение `MessageDigest.isEqual` (за постоянное время); хеш считается даже при неверном имени | `PasswordHasher.matches`, `AuthService.login` |
-| Блокировка | 5 неверных попыток подряд → вход закрыт на 5 минут; счётчик `failed_logins` и время `locked_until` хранятся в базе, поэтому перезапуск не помогает; правильный вход сбрасывает счётчик | `AuthService.login`, `GardenDAO.saveLoginState` |
+| Блокировка | 5 неверных попыток подряд → вход закрыт на 30 секунд (так в Brief); счётчик `failed_logins` и время `locked_until` хранятся в базе, поэтому перезапуск не помогает; правильный вход сбрасывает счётчик | `AuthService.login`, `GardenDAO.saveLoginState` |
 | Выход | кнопка **Log out** (с подтверждением): сессия и все вкладки с данными удаляются, снова экран входа | `MainController.onLogout`, `GardenApp.showLogin` |
 | Пароль в памяти | передаётся как `char[]` и затирается после проверки; поле пароля очищается после каждой попытки | `AuthService.wipe`, контроллеры |
 
