@@ -38,7 +38,7 @@ jpackage --type exe `
     --icon installer\garden.ico `
     --input $inputDir `
     --main-jar garden-registry-app.jar `
-    --main-class kg.ec.garden.Launcher `
+    --main-class kg.ecla.garden.Launcher `
     --java-options '--enable-native-access=ALL-UNNAMED' `
     --win-per-user-install `
     --win-dir-chooser `
