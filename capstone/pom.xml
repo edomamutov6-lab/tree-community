@@ -40,8 +40,8 @@
             <plugin>
                 <groupId>org.openjfx</groupId><artifactId>javafx-maven-plugin</artifactId><version>0.0.8</version>
                 <configuration>
-                    <mainClass>kg.ecla.garden.GardenApp</mainClass>
-                    <options><option>--enable-native-access=javafx.graphics,ALL-UNNAMED</option></options>
+                    <mainClass>kg.ecla.garden/kg.ecla.garden.GardenApp</mainClass>
+                    <options><option>--enable-native-access=javafx.graphics,org.xerial.sqlitejdbc,ALL-UNNAMED</option></options>
                 </configuration>
             </plugin>
             <!-- mvn package also builds target/garden-registry-app.jar (JavaFX and the driver inside): java -jar target/garden-registry-app.jar -->
