@@ -17,7 +17,7 @@
 | Вход: первый аккаунт, экран входа, PBKDF2 с солью, блокировка после 5 ошибок, выход | готово | `security/PasswordHasher`, `service/AuthService`, `setup.fxml`, `login.fxml`, кнопка Log out; подробно в [SECURITY.md](SECURITY.md); тесты `AuthServiceTest`, `PasswordHasherTest` |
 | AES-GCM для двух чувствительных столбцов, ключ из пароля (только в памяти) | готово | `members.email`, `trees.location`; `security/FieldCipher`, ключ в `Session`, затирается при выходе; [SECURITY.md](SECURITY.md); тесты `FieldCipherTest`, `GardenDAOTest.emailAndLocationAreEncryptedInTheFile` |
 | Резервная копия и восстановление в выбранный файл | готово | меню Database: `MainController.onBackup/onRestore`, `GardenDAO.backupTo/restoreFrom` (`VACUUM INTO`, проверка файла, `garden.db.before-restore`); тесты `BackupTest` |
-| Установщик .exe (jpackage), работает без Java, база в домашней папке | в работе | база уже в домашней папке; jpackage — позже |
+| Установщик .exe (jpackage), работает без Java, база в домашней папке | готово | `build-installer.ps1` (jpackage + WiX, своя Java внутри, установка без прав администратора, меню «Пуск» и ярлык); собирается на GitHub Actions `windows-2022`; база в `%USERPROFILE%\.garden-registry` |
 
 ## Что сдаётся
 | Что | Состояние |
