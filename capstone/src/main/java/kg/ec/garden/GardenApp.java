@@ -8,6 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import kg.ec.garden.controller.LoginController;
 import kg.ec.garden.controller.MainController;
@@ -39,6 +40,7 @@ public class GardenApp extends Application {
             dao.createTables(); // also checks that the database file can be opened
             auth = new AuthService(dao);
             stage.setTitle(TITLE);
+            stage.getIcons().add(new Image(GardenApp.class.getResourceAsStream("garden.png")));
             if (auth.hasAccount()) showLogin(null);
             else showSetup();
             stage.show();
