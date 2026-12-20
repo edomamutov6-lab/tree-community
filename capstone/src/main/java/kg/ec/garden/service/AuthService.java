@@ -14,14 +14,14 @@ import kg.ec.garden.security.Session;
 /**
  * The account: created once on the first start, then a login before anything else.
  * Passwords are kept only as salted PBKDF2 hashes. After 5 wrong passwords in a row the login is
- * locked for 5 minutes; the count and the lock are saved in the database, so restarting the app does not help.
+ * locked for 30 seconds (as the brief asks); the count and the lock are saved in the database, so restarting the app does not help.
  * Passwords come as char[] and are wiped after use, so they don't stay in memory as Strings.
  * A successful login also derives the AES key for the encrypted columns (PBKDF2 with a second salt).
  */
 public class AuthService {
 
     public static final int MAX_ATTEMPTS = 5;
-    public static final Duration LOCK_TIME = Duration.ofMinutes(5);
+    public static final Duration LOCK_TIME = Duration.ofSeconds(30);
     public static final int MIN_PASSWORD = 8;
     public static final int MAX_PASSWORD = 64;
     private static final String USERNAME = "[A-Za-z0-9._-]{3,30}";
@@ -99,7 +99,7 @@ public class AuthService {
                 LocalDateTime until = now.plus(LOCK_TIME).withNano(0);
                 dao.saveLoginState(account.id(), failed, until);
                 throw new ValidationException("Wrong user name or password " + MAX_ATTEMPTS + " times. Login is locked for "
-                        + LOCK_TIME.toMinutes() + " minutes, until " + TIME.format(until) + ".");
+                        + LOCK_TIME.toSeconds() + " seconds, until " + TIME.format(until) + ".");
             }
             dao.saveLoginState(account.id(), failed, null);
             int left = MAX_ATTEMPTS - failed;
