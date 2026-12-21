@@ -34,6 +34,11 @@
 2. В папке `capstone`: `.\mvnw.cmd javafx:run` (Windows) или `./mvnw javafx:run` (Linux/macOS) — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
 3. Тесты: `.\mvnw.cmd clean verify` — `Tests run: 78, Failures: 0`.
 
+## Руководство, скринкаст, журнал ИИ
+- **Руководство пользователя (PDF):** `docs/UserGuide.pdf` — готовится (установка и удаление, аккаунт и вход, все функции, резервная копия, забытый пароль, частые проблемы).
+- **Скринкаст (5–8 минут):** ссылка появится здесь после записи.
+- **[AI_LOG.md](AI_LOG.md)** — как использовался ИИ (Claude Code): запись на каждую рабочую сессию и случаи, где ИИ ошибся.
+
 ## Документация
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — слои, классы, как проходит одно действие
 - [docs/DATABASE.md](docs/DATABASE.md) — таблицы, столбцы, все SQL-запросы
@@ -41,6 +46,13 @@
 - [docs/SECURITY.md](docs/SECURITY.md) — вход, PBKDF2, блокировка, выход, шифрование AES-GCM
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) — каждое требование задания и файл, где оно выполнено
 - [CHANGELOG.md](CHANGELOG.md) — что добавлялось в каждой версии
+
+## Вход и резервная копия
+| Первый запуск: создание аккаунта | 5 неверных паролей: вход закрыт на 30 секунд |
+|---|---|
+| ![Create account](docs/screenshots/08-create-account.png) | ![Login locked](docs/screenshots/09-login-locked.png) |
+| **Database → Back up...: копия сохранена** | **Database → Restore from backup...: подтверждение** |
+| ![Backup saved](docs/screenshots/10-backup-saved.png) | ![Restore confirm](docs/screenshots/11-restore-confirm.png) |
 
 ## Формы (вкладки окна)
 | Вкладка | Что делает |
