@@ -90,14 +90,17 @@ JOIN используется во вкладках Trees, Waterings, Search и 
 
 ## Слои
 ```
-FXML (main, dashboard, members, trees, waterings, search, reports)   внешний вид окна
+FXML (setup, login, main, dashboard, members, trees, waterings, search, reports)   внешний вид окон
 garden.css                                        немного цвета поверх стандартного вида JavaFX
 controller/*Controller.java                      события кнопок, вывод сообщений
-service/GardenService.java                       проверка ввода до записи в базу
-db/GardenDAO.java                                все JDBC-запросы (PreparedStatement с ?) и подключение
-SQLite-файл garden.db: members, trees, waterings
+service/AuthService.java                         первый аккаунт, вход, блокировка
+service/GardenService.java                       проверка ввода, шифрование перед записью и расшифровка после чтения
+security/PasswordHasher, FieldCipher, Session    PBKDF2, AES-GCM, ключ текущего входа (только в памяти)
+db/GardenDAO.java                                все JDBC-запросы (PreparedStatement с ?), подключение, резервная копия
+SQLite-файл garden.db: members, trees, waterings, users
 ```
-Модель: `model/Member.java`, `model/Tree.java`, `model/Watering.java` — простые классы с геттерами; `model/Report.java` — итоги отчёта за период.
+Модель: `model/Member.java`, `model/Tree.java`, `model/Watering.java`, `model/UserAccount.java` — простые классы; `model/Report.java` — итоги отчёта за период.
+Пакет `kg.ecla.garden`, модуль описан в `src/main/java/module-info.java` (`java.sql`, драйвер `org.xerial.sqlitejdbc`, `opens` для JavaFX). Установщик и jar запускают приложение через `Launcher` на classpath, потому что драйвер SQLite — не полный модуль.
 
 ## Проверка ввода и ошибки
 - Имя, вид, место — обязательны, есть максимальная длина.
