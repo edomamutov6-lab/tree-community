@@ -5,9 +5,9 @@
 >
 > **Установить (Windows, без Java):** `Garden Registry-1.0.0.exe` со страницы Releases.
 >
-> **Запустить из исходников:** нужны JDK 25 и Maven 3.9+. Затем `cd capstone` и `mvn javafx:run` — база (`garden.db`) создастся сама в `%USERPROFILE%\.garden-registry`. Тесты: `mvn clean verify`.
+> **Запустить из исходников:** нужен только JDK 25 (Maven скачает wrapper). Затем `cd capstone` и `.\mvnw.cmd javafx:run` — база (`garden.db`) создастся сама в `%USERPROFILE%\.garden-registry`. Тесты: `.\mvnw.cmd clean verify`.
 >
-> Подробно: [capstone/README.md](capstone/README.md) · требования задания и их состояние: [capstone/docs/REQUIREMENTS.md](capstone/docs/REQUIREMENTS.md)
+> Подробно: [capstone/README.md](capstone/README.md) · использование ИИ: [capstone/AI_LOG.md](capstone/AI_LOG.md) · требования задания и их состояние: [capstone/docs/REQUIREMENTS.md](capstone/docs/REQUIREMENTS.md)
 
 ---
 
