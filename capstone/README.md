@@ -24,9 +24,9 @@
 **Собрать установщик самому:** нужны JDK 25, Maven и WiX Toolset 3.14. В PowerShell в папке `capstone`: `.\build-installer.ps1` → `target\installer\Garden Registry-<версия>.exe`. Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; для тега `v1.0.0` установщик прикрепляется к Release.
 
 ## Быстрый старт (для разработки)
-1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net) и **Maven 3.9+**.
-2. В папке `capstone`: `mvn javafx:run` — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
-3. Тесты: `mvn clean verify` — `Tests run: 77, Failures: 0`.
+1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net). Maven ставить не нужно: в папке есть **Maven wrapper** (`mvnw`, `mvnw.cmd`), он сам скачает Maven 3.9.11 при первом запуске.
+2. В папке `capstone`: `.\mvnw.cmd javafx:run` (Windows) или `./mvnw javafx:run` (Linux/macOS) — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
+3. Тесты: `.\mvnw.cmd clean verify` — `Tests run: 78, Failures: 0`.
 
 ## Документация
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — слои, классы, как проходит одно действие
@@ -116,13 +116,13 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 Другой файл базы, например для демонстрации: `java -Dgarden.db=C:\demo\garden.db -jar target\garden-registry-app.jar`.
 
 ## Запуск
-Нужны **JDK 25** и **Maven 3.9+** (проверь `java -version` и `mvn -version`).
+Нужен **JDK 25** (проверь `java -version`); Maven берётся из wrapper `mvnw.cmd`, поэтому сборка одинаковая на любом ПК.
 1. VS Code → File → Open Folder → папка `capstone` (где `pom.xml` этого приложения). VS Code предложит поставить рекомендованные расширения — соглашайся.
-2. Запуск: `mvn javafx:run` или **Terminal → Run Task… → Run Garden Registry** (там же «Run tests» и «Build runnable jar»).
-3. Или один файл: `mvn clean package`, потом `java -jar target/garden-registry-app.jar`.
+2. Запуск: `.\mvnw.cmd javafx:run` или **Terminal → Run Task… → Run Garden Registry** (там же «Run tests» и «Build runnable jar»).
+3. Или один файл: `.\mvnw.cmd clean package`, потом `java -jar target/garden-registry-app.jar`.
 
 ## Тесты
-`mvn clean verify` — 77 тестов, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
+`.\mvnw.cmd clean verify` — 78 тестов, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
 - `ModelTest` — классы модели;
 - `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта;
 - `GardenDAOTest` — настоящие запросы к SQLite: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период и недели с понедельника, экспорт, импорт CSV, повторный email, испорченный файл базы, папка в домашнем каталоге;
