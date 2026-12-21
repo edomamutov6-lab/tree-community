@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Garden Registry</title>
+<style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2a1f; }
+section { width: 1280px; height: 720px; padding: 52px 64px 40px; position: relative; page-break-after: always; overflow: hidden; background: #fbfdf9; }
+section::after { content: attr(data-n); position: absolute; right: 36px; bottom: 22px; font-size: 16px; color: #8a9a8a; }
+h1 { font-size: 40px; color: #1e6b22; margin: 0 0 22px; }
+h2 { font-size: 22px; color: #2d5d2f; margin: 14px 0 8px; }
+p, li { font-size: 21px; line-height: 1.4; }
+ul { margin: 6px 0; padding-left: 26px; } li { margin: 5px 0; }
+.cols { display: flex; gap: 36px; align-items: flex-start; }
+.cols > div { flex: 1; }
+img { border: 1px solid #c9d6c9; border-radius: 6px; max-width: 100%; display: block; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 17px; background: #eef3ee; padding: 1px 5px; border-radius: 4px; }
+.title { background: linear-gradient(135deg, #1e6b22, #3f9a44); color: white; display: flex; flex-direction: column; justify-content: center; }
+.title h1 { color: white; font-size: 64px; margin-bottom: 12px; }
+.title p { font-size: 26px; color: #e9f5e9; margin: 6px 0; }
+.box { background: white; border: 1px solid #d3e3d3; border-radius: 10px; padding: 14px 18px; }
+.stat { display: flex; gap: 18px; margin-top: 10px; }
+.stat div { flex: 1; background: white; border: 1px solid #d3e3d3; border-radius: 10px; text-align: center; padding: 14px; }
+.stat b { display: block; font-size: 36px; color: #1e6b22; } .stat span { font-size: 16px; color: #555; }
+.layers div { background: white; border: 1px solid #b9d3b9; border-radius: 8px; padding: 9px 14px; margin: 7px 0; font-size: 19px; }
+.layers div b { color: #1e6b22; }
+.small { font-size: 17px; color: #555; }
+.ok { color: #1e6b22; font-weight: bold; } .bad { color: #b3261e; font-weight: bold; }
+table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { border: 1px solid #ccd9cc; padding: 6px 9px; text-align: left; } th { background: #eaf3ea; }
+</style></head><body>
+
+<section class="title" data-n="">
+  <h1>Garden Registry</h1>
+  <p>Учёт участников садового сообщества, деревьев и поливов</p>
+  <p style="margin-top:40px">Capstone Project · Java Programming Language · Fall 2026</p>
+  <p>Java 25 · JavaFX 25 (FXML) · SQLite + JDBC · Maven · jpackage</p>
+  <p style="margin-top:40px">Фамилия Имя</p>
+</section>
+
+<section data-n="2">
+  <h1>Что делает программа</h1>
+  <div class="cols"><div>
+  <ul>
+    <li><b>Участники</b> → сажают <b>деревья</b> → записывают <b>поливы</b></li>
+    <li>Полный CRUD для всех трёх таблиц, удаление с подтверждением</li>
+    <li>Поиск деревьев, фильтр участников, история поливов</li>
+    <li>Dashboard: итоги, 2 диаграммы, «кому нужна вода»</li>
+    <li>Отчёт за период: литры по неделям, топ участников и деревьев, CSV</li>
+    <li>Вход по паролю, шифрование, резервная копия, установщик .exe</li>
+  </ul></div>
+  <div style="flex:1.15"><img src="../screenshots/01-dashboard.png"></div></div>
+</section>
+
+<section data-n="3">
+  <h1>Архитектура: слои</h1>
+  <div class="cols"><div class="layers">
+    <div><b>FXML + controller/</b> — 9 экранов, кнопки, сообщения</div>
+    <div><b>service/</b> AuthService, GardenService — проверки ввода, шифрование</div>
+    <div><b>security/</b> PasswordHasher (PBKDF2), FieldCipher (AES-GCM), Session</div>
+    <div><b>db/</b> GardenDAO — весь SQL, <code>PreparedStatement</code> с <code>?</code></div>
+    <div><b>model/</b> Member, Tree, Watering, UserAccount — простые классы</div>
+    <div><b>SQLite</b> файл <code>~/.garden-registry/garden.db</code></div>
+  </div><div>
+    <ul>
+      <li>Пакет <code>kg.ecla.garden</code>, <code>module-info.java</code></li>
+      <li>SQL только в DAO, try-with-resources для каждого соединения</li>
+      <li>Ошибки SQLite → понятные фразы (<code>GardenDAO.error</code>)</li>
+      <li>Сборка: Maven wrapper <code>mvnw</code></li>
+    </ul>
+    <div class="stat"><div><b>78</b><span>тестов JUnit</span></div><div><b>~3000</b><span>строк Java</span></div><div><b>170+</b><span>коммитов</span></div></div>
+  </div></div>
+</section>
+
+<section data-n="4">
+  <h1>База данных: 4 таблицы</h1>
+  <div class="cols"><div>
+  <table>
+    <tr><th>Таблица</th><th>Столбцы</th></tr>
+    <tr><td><b>members</b></td><td>id, name, <span class="ok">email 🔒</span>, joined_on</td></tr>
+    <tr><td><b>trees</b></td><td>id, species, <span class="ok">location 🔒</span>, planted_on, member_id → members</td></tr>
+    <tr><td><b>waterings</b></td><td>id, tree_id → trees (CASCADE), member_id → members, watered_on, liters</td></tr>
+    <tr><td><b>users</b></td><td>username, password_hash, salt, key_salt, iterations, failed_logins, locked_until</td></tr>
+  </table>
+  <p class="small">🔒 — зашифровано AES-GCM. Даты — TEXT yyyy-mm-dd, <code>PRAGMA foreign_keys</code> включён.</p>
+  </div><div>
+  <div class="box"><code style="font-size:15px;background:none">// GardenDAO.getWaterings<br>SELECT w.id, w.tree_id, t.species, w.member_id,<br>&nbsp; m.name, w.watered_on, w.liters<br>FROM waterings w<br>JOIN trees t ON t.id = w.tree_id<br>JOIN members m ON m.id = w.member_id<br>WHERE ? = 0 OR w.tree_id = ?<br>ORDER BY w.watered_on DESC, w.id DESC</code></div>
+  <p>JOIN — во вкладках Trees, Waterings, Search и в отчётах. Каждое значение — через <code>?</code>, поэтому SQL-инъекция невозможна.</p>
+  </div></div>
+</section>
+
+<section data-n="5">
+  <h1>Вход и пароль</h1>
+  <div class="cols"><div>
+  <ul>
+    <li>Первый запуск — <b>Create account</b>, пароль ≥ 8 символов</li>
+    <li>Хранится только <b>хеш PBKDF2-HMAC-SHA256</b>: соль 16 байт, 600 000 итераций</li>
+    <li>Сравнение <code>MessageDigest.isEqual</code>, пароль — <code>char[]</code>, затирается</li>
+    <li>Одно сообщение «Invalid username or password»</li>
+    <li><b>5 ошибок → блок 30 секунд</b>, счётчик в базе (перезапуск не помогает)</li>
+    <li><b>Log out</b> очищает все вкладки и стирает ключ</li>
+  </ul>
+  <p class="small">Почему хеш, а не шифрование: пароль не нужно знать, только проверить. Хеш нельзя «расшифровать».</p>
+  </div><div style="flex:0.8">
+    <img src="../screenshots/08-create-account.png" style="width:330px;margin-bottom:14px"><img src="../screenshots/09-login-locked.png" style="width:330px">
+  </div></div>
+</section>
+
+<section data-n="6">
+  <h1>Шифрование AES-GCM</h1>
+  <div class="cols"><div>
+  <ul>
+    <li><b>members.email</b> и <b>trees.location</b> — AES-256-GCM</li>
+    <li>Ключ = PBKDF2(пароль, <code>key_salt</code>) — создаётся при входе, <b>только в памяти</b></li>
+    <li>Новый случайный IV 12 байт на каждое значение, тег 128 бит</li>
+    <li>Формат: <code>v1:</code> + Base64(IV | шифротекст | тег); имя столбца — associated data</li>
+    <li>Без пароля данные не прочитать — даже из резервной копии</li>
+  </ul></div>
+  <div style="flex:1.1"><img src="../screenshots/22-encrypted-columns.png"><p class="small">Так файл выглядит в sqlite3 / DB Browser.</p></div></div>
+</section>
+
+<section data-n="7">
+  <h1>Резервная копия и восстановление</h1>
+  <div class="cols"><div>
+  <ul>
+    <li><b>Database → Back up...</b> — FileChooser, <code>VACUUM INTO ?</code> в выбранный файл</li>
+    <li>Шифрованные столбцы в копии остаются зашифрованными</li>
+    <li><b>Restore from backup...</b> — проверка файла (заголовок SQLite, integrity_check, таблицы, аккаунт), подтверждение</li>
+    <li>Текущая база сохраняется как <code>garden.db.before-restore</code></li>
+    <li>После восстановления — снова вход</li>
+  </ul></div>
+  <div style="flex:1.1"><img src="../screenshots/11-restore-confirm.png"></div></div>
+</section>
+
+<section data-n="8">
+  <h1>Установщик и проверка качества</h1>
+  <div class="cols"><div>
+  <ul>
+    <li><b>jpackage</b> + WiX 3.14: <code>Garden Registry-1.0.0.exe</code> (~68 МБ, Java внутри)</li>
+    <li>Без прав администратора, меню «Пуск» и ярлык на рабочем столе</li>
+    <li>База — в домашней папке пользователя, переживает переустановку</li>
+    <li>GitHub Actions: тесты на Ubuntu, сборка .exe на Windows, Release v1.0.0</li>
+  </ul></div><div>
+  <ul>
+    <li><b>78 тестов</b>: DAO на настоящем SQLite, сервисы, PBKDF2 (вектор RFC 7914), AES-GCM, блокировка (часы в тесте), backup/restore</li>
+    <li>Ручной чек-лист <code>docs/MANUAL_TEST.md</code></li>
+    <li>Руководство пользователя PDF, 10 страниц</li>
+  </ul></div></div>
+</section>
+
+<section data-n="9">
+  <h1>Использование ИИ</h1><p class="small" style="margin-top:-14px">Claude Code (Claude Opus 5.5) · все сессии в AI_LOG.md</p>
+  <div class="cols"><div>
+  <h2 class="ok">Что сработало</h2>
+  <ul>
+    <li>Быстро: схема, DAO, экраны, тесты, установщик, документация</li>
+    <li>Много маленьких коммитов и тестов на каждый шаг</li>
+  </ul>
+  <h2>Как проверял</h2>
+  <ul>
+    <li>Тесты, ручной запуск, файл базы в DB Browser, CI</li>
+    <li>Сверка каждого пункта с Brief; журнал <code>AI_LOG.md</code></li>
+  </ul></div><div>
+  <h2 class="bad">Где ИИ ошибся</h2>
+  <ul>
+    <li><code>UNIQUE</code> и CHECK длины на шифротексте — бесполезны → проверка в Java</li>
+    <li>Примерные данные попадали в базу открытым текстом → шифрование после входа</li>
+    <li>Блокировка 5 минут вместо 30 секунд (угадал, а не прочитал Brief)</li>
+    <li><code>$input</code> в PowerShell — системная переменная</li>
+    <li>Придумал «производителя» для установщика</li>
+  </ul></div></div>
+</section>
+
+<section data-n="10">
+  <h1>Демонстрация и итог</h1>
+  <div class="cols"><div>
+  <h2>Покажу в установленной программе</h2>
+  <ol style="font-size:20px">
+    <li>Вход: неверный пароль → верный</li>
+    <li>Добавить участника, дерево, полив; ошибка ввода</li>
+    <li>Поиск и отчёт за месяц</li>
+    <li>Зашифрованные столбцы в DB Browser</li>
+    <li>Backup → удалить → Restore → данные вернулись</li>
+    <li>Log out</li>
+  </ol></div><div>
+  <h2>Ссылки</h2>
+  <p style="font-size:19px">github.com/edomamutov6-lab/tree-community<br>Release v1.0.0 · README · AI_LOG.md · UserGuide.pdf</p>
+  <h2 style="margin-top:40px;font-size:34px">Спасибо! Вопросы?</h2>
+  </div></div>
+</section>
+</body></html>
