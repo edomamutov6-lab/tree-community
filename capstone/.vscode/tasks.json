@@ -1,25 +1,28 @@
 {
-    // Terminal > Run Task... : run the app or the tests without typing commands.
+    // Terminal > Run Task... : run the app or the tests without typing commands (through the Maven wrapper).
     "version": "2.0.0",
     "tasks": [
         {
             "label": "Run Garden Registry",
             "type": "shell",
-            "command": "mvn javafx:run",
+            "command": "./mvnw javafx:run",
+            "windows": { "command": ".\\mvnw.cmd javafx:run" },
             "group": { "kind": "build", "isDefault": true },
             "problemMatcher": []
         },
         {
             "label": "Run tests",
             "type": "shell",
-            "command": "mvn clean verify",
+            "command": "./mvnw clean verify",
+            "windows": { "command": ".\\mvnw.cmd clean verify" },
             "group": "test",
             "problemMatcher": []
         },
         {
             "label": "Build runnable jar",
             "type": "shell",
-            "command": "mvn clean package",
+            "command": "./mvnw clean package",
+            "windows": { "command": ".\\mvnw.cmd clean package" },
             "problemMatcher": []
         }
     ]
