@@ -1,5 +1,6 @@
 # Garden Registry (capstone/): tests on every push and pull request; the Windows installer is built on Windows.
-# Pushing a tag like v1.0.0 also publishes a GitHub Release with the installer attached.
+# Publishing a GitHub Release (for example v1.0.0, made on the Releases page) builds the installer and attaches it.
+# Pushing a tag like v1.0.0 does the same and creates the release if it does not exist yet.
 name: Garden Registry
 
 on:
@@ -9,6 +10,8 @@ on:
     paths: ['capstone/**', '.github/workflows/capstone.yml']
   pull_request:
     paths: ['capstone/**', '.github/workflows/capstone.yml']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -56,11 +59,19 @@ jobs:
           name: garden-registry-installer
           path: capstone/target/installer/*.exe
           if-no-files-found: error
-      - name: Publish the release (tags v* only)
+      - name: Attach the installer to the release (tags v* only)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $exe = Get-ChildItem target/installer/*.exe | Select-Object -First 1
-          gh release create $env:GITHUB_REF_NAME $exe.FullName --title "Garden Registry $env:GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          gh release view $env:GITHUB_REF_NAME *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # the release was made on the Releases page: add the .exe and the notes
+            gh release upload $env:GITHUB_REF_NAME $exe.FullName --clobber
+            gh release edit $env:GITHUB_REF_NAME --title "Garden Registry $env:GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          } else {
+            gh release create $env:GITHUB_REF_NAME $exe.FullName --title "Garden Registry $env:GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the installer.' }
