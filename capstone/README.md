@@ -21,7 +21,13 @@
 
 **Удаление:** Параметры → Приложения → Установленные приложения → Garden Registry → Удалить. Файл базы в `%USERPROFILE%\.garden-registry` при этом **остаётся** (вдруг данные ещё нужны) — удали папку вручную, если они не нужны.
 
-**Собрать установщик самому:** нужны JDK 25, Maven и WiX Toolset 3.14. В PowerShell в папке `capstone`: `.\build-installer.ps1` → `target\installer\Garden Registry-<версия>.exe`. Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; для тега `v1.0.0` установщик прикрепляется к Release.
+## Как собрать установщик
+Нужны **JDK 25** (в нём есть `jpackage`) и **WiX Toolset 3.14** (https://wixtoolset.org, папку `bin` добавить в PATH). Maven не нужен — его скачает wrapper.
+1. PowerShell в папке `capstone`: `.\build-installer.ps1` (или `.\build-installer.ps1 -SkipTests`, чтобы быстрее).
+2. Скрипт делает `.\mvnw.cmd clean package` → берёт `target\garden-registry-app.jar` (JavaFX и драйвер SQLite внутри) → вызывает `jpackage --type exe` с главным классом `kg.ecla.garden.Launcher`, иконкой, ярлыками в меню «Пуск» и на рабочем столе.
+3. Результат: `target\installer\Garden Registry-<версия>.exe` (~68 МБ, Java внутри).
+
+Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; для тега `v1.0.0` установщик прикрепляется к Release.
 
 ## Быстрый старт (для разработки)
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net). Maven ставить не нужно: в папке есть **Maven wrapper** (`mvnw`, `mvnw.cmd`), он сам скачает Maven 3.9.11 при первом запуске.
