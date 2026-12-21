@@ -62,11 +62,24 @@ members                    trees                         waterings
 -----------------          ----------------------        ----------------------
 id         PK  <------+--  member_id  FK                 id          PK
 name                  |    id         PK  <-----------   tree_id     FK (ON DELETE CASCADE)
-email      UNIQUE     |    species                       member_id   FK  --> members.id
-joined_on             |    location                      watered_on
-                      |    planted_on                    liters      CHECK > 0
+email      AES-GCM    |    species                       member_id   FK  --> members.id
+joined_on             |    location   AES-GCM            watered_on
+                      |    planted_on                    liters      CHECK > 0 AND <= 100
                       +--------------------------------------------- (member_id)
+
+users (одна строка — аккаунт программы)
+-----------------------------------------------------------------
+id PK, username UNIQUE, password_hash, salt, key_salt, iterations,
+failed_logins, locked_until
 ```
+| Таблица | Столбцы | Связи |
+|---------|---------|-------|
+| `members` | `id`, `name` (1–50), `email` (**зашифрован**), `joined_on` (yyyy-mm-dd) | — |
+| `trees` | `id`, `species` (1–50), `location` (**зашифрован**), `planted_on`, `member_id` | `member_id` → `members.id` |
+| `waterings` | `id`, `tree_id`, `member_id`, `watered_on`, `liters` (0–100] | `tree_id` → `trees.id` (удаляется вместе с деревом), `member_id` → `members.id` |
+| `users` | `username`, `password_hash` + `salt` (PBKDF2), `key_salt` (для ключа AES), `iterations`, `failed_logins`, `locked_until` | — |
+
+JOIN используется во вкладках Trees, Waterings, Search и в отчётах (имя участника и вид дерева рядом с поливом).
 Один участник сажает много деревьев; у дерева много поливов; каждый полив делает один участник.
 
 ## Слои
