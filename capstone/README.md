@@ -14,7 +14,7 @@
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
 ## Установка на Windows (без Java)
-1. Скачай `Garden Registry-1.0.0.exe` со страницы **Releases** этого репозитория.
+1. Скачай `Garden Registry-1.0.0.exe` со страницы [**Release v1.0.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0) (раздел Assets).
 2. Запусти его. Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
 3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика.
 4. База создаётся в `%USERPROFILE%\.garden-registry\garden.db`.
