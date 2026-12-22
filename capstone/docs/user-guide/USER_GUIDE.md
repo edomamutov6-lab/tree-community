@@ -1,6 +1,7 @@
 ---
 title: "Garden Registry 1.0.0 — руководство пользователя"
 subtitle: "Учёт участников садового сообщества, деревьев и поливов"
+author: "Eldiyar Mamutov · Capstone Project, Java Programming Language, Fall 2026"
 ---
 
 # 1. Что это за программа
