@@ -63,6 +63,9 @@ SQLite не проверяет длину `VARCHAR`, поэтому ограни
 | `thirstyTrees` | деревья без полива 7 дней (`LEFT JOIN` + `HAVING`) |
 | `periodTotals`, `litersByWeek` | отчёт за период (`BETWEEN ? AND ?`, неделя = понедельник: `date(watered_on, 'weekday 0', '-6 days')`) |
 
+### Зачем `?`
+Каждое значение от пользователя передаётся отдельно: `ps.setString(1, name)`. Драйвер не вставляет его в текст SQL, поэтому `'`, `--` или `; DROP TABLE` в поле формы — просто символы имени. Если бы SQL склеивался из строк, такой ввод изменил бы сам запрос (SQL-инъекция). Это проверяют тесты `GardenDAOTest.sqlTypedIntoAFormIsSavedAsPlainText` и `searchByTextAndMember` (поиск `x' OR '1'='1` ничего не находит).
+
 ## Посмотреть базу вручную
 Файл `garden.db` открывается в **DB Browser for SQLite** (https://sqlitebrowser.org) или в консоли `sqlite3`:
 ```
