@@ -1,6 +1,7 @@
 package kg.ecla.garden.db;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -45,6 +46,16 @@ class BackupTest {
         assertEquals("Yard", service.trees().get(0).getLocation(), "the deleted tree is back");
         assertTrue(Files.exists(folder.resolve("garden.db.before-restore")), "the replaced data is kept");
         assertTrue(Files.exists(backup), "the backup file itself is not changed or moved");
+    }
+
+    @Test void encryptedColumnsStayEncryptedInTheBackup() throws Exception {
+        var edo = service.addMember("Edo", "edo@mail.kg");
+        service.addTree("Apple", "School yard", LocalDate.now(), edo);
+        service.backup(backup());
+        String text = new String(Files.readAllBytes(backup()), java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertFalse(text.contains("edo@mail.kg"), "no readable email in the backup file");
+        assertFalse(text.contains("School yard"), "no readable location in the backup file");
+        assertTrue(text.contains("v1:"), "the encrypted values are copied as they are");
     }
 
     private Path backup() {
