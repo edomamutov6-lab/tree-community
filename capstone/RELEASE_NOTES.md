@@ -16,4 +16,4 @@ Uninstall: Settings → Apps → Installed apps → Garden Registry → Uninstal
 - Members, trees and waterings: add, list, edit, delete; search; dashboard; watering report with CSV export.
 - Database → Back up / Restore from backup.
 
-Full guide: see README.md and the user guide (PDF).
+Full guide: [user guide (PDF)](https://github.com/edomamutov6-lab/tree-community/blob/main/capstone/docs/UserGuide.pdf) and [README](https://github.com/edomamutov6-lab/tree-community/blob/main/capstone/README.md).
