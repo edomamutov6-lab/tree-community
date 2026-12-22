@@ -131,6 +131,13 @@ class AuthServiceTest {
         assertEquals("edo@mail.kg", again.cipher().decrypt(stored, "members.email"), "the password gives the same key");
     }
 
+    @Test void thePasswordItselfIsNeverInTheFile() throws Exception {
+        create();
+        String text = new String(java.nio.file.Files.readAllBytes(dao.getFile()), java.nio.charset.StandardCharsets.ISO_8859_1);
+        assertFalse(text.contains("garden2026"), "only the salted hash is stored");
+        assertTrue(text.contains(dao.findAccount().passwordHash()), "the hash is there");
+    }
+
     @Test void keySaltIsNotThePasswordSalt() {
         create();
         UserAccount a = dao.findAccount();
