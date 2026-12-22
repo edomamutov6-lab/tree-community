@@ -4,3 +4,6 @@ target/
 *.db-journal
 *.db-wal
 *.db-shm
+
+# the user guide HTML is built from USER_GUIDE.md
+docs/user-guide/guide.html
