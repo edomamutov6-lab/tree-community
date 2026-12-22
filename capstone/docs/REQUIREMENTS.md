@@ -32,3 +32,16 @@
 ## Ошибки базы → понятные сообщения
 `controller/Messages.java`: ошибка ввода — красный текст под формой, ошибка базы — окно с объяснением.
 `GardenDAO.error` переводит коды SQLite (`SQLITE_CONSTRAINT_UNIQUE`, `_FOREIGNKEY`, `_CHECK`, `SQLITE_CANTOPEN`, `SQLITE_BUSY`, `SQLITE_NOTADB`) в фразы; тесты `ErrorMessagesTest`.
+
+## Итоговый чек-лист сдачи (Appendix B Brief)
+| Пункт | Как проверено |
+|-------|---------------|
+| .exe ставится и работает на Windows без Java, база создаётся в домашней папке | сборка на GitHub Actions `windows-2022`; на ПК без Java — по [MANUAL_TEST.md](MANUAL_TEST.md), раздел «Чистый ПК» |
+| Первый запуск просит аккаунт; вход обязателен; неверные пароли; блокировка | `AuthServiceTest` (14 тестов), ручная проверка |
+| Чувствительные столбцы нечитаемы в просмотрщике базы | `GardenDAOTest.emailAndLocationAreEncryptedInTheFile`, скриншот `screenshots/22-encrypted-columns.png` |
+| Backup и restore работают из программы | меню Database; `BackupTest` (5 тестов) |
+| Весь SQL — `PreparedStatement` с `?` | `GardenDAO`; `GardenDAOTest.sqlTypedIntoAFormIsSavedAsPlainText` |
+| Активная история, README, AI_LOG.md, Release v1.0.0 с .exe | 190+ коммитов с 7 декабря; [README](../README.md), [AI_LOG.md](../AI_LOG.md); релиз публикуется на странице Releases |
+| Нет `target/`, `.db` и паролей в репозитории | `.gitignore`: `target/`, `*.db`; пароль нигде не пишется (`AuthServiceTest.thePasswordItselfIsNeverInTheFile`) |
+| Руководство (PDF), ссылка на скринкаст и слайды на Moodle | [UserGuide.pdf](UserGuide.pdf), [Presentation.pdf](presentation/Presentation.pdf); ссылка на скринкаст — после записи |
+| Могу объяснить вход, шифрование, работу с базой и backup | [SECURITY.md](SECURITY.md), [DATABASE.md](DATABASE.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
