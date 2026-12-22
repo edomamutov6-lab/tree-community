@@ -1,5 +1,7 @@
 # Garden Registry — Capstone Project («Programming Java»)
 
+[![Garden Registry CI](https://github.com/edomamutov6-lab/tree-community/actions/workflows/capstone.yml/badge.svg)](https://github.com/edomamutov6-lab/tree-community/actions/workflows/capstone.yml)
+
 Настольное приложение на **Java 25 + JavaFX (FXML) + SQLite (JDBC)**: участники садового сообщества, деревья, которые они посадили, и каждый полив.
 Одно окно, 6 вкладок на FXML, связанные таблицы с JOIN, один DAO-класс со всеми запросами (`PreparedStatement`), проверка ввода, понятные сообщения об ошибках, отчёт. База — один файл в домашней папке пользователя, сервер не нужен.
 
