@@ -84,6 +84,14 @@ class GardenDAOTest {
         assertThrows(FieldCipher.CryptoException.class, intruder::members);
     }
 
+    @Test void sqlTypedIntoAFormIsSavedAsPlainText() {
+        String name = "Bob'); DROP TABLE members; --";
+        service.addMember(name, "bob@mail.kg");
+        service.addMember("Ann", "ann@mail.kg");
+        assertEquals(2, service.members().size(), "the table is still there");
+        assertTrue(service.members().stream().anyMatch(m -> m.getName().equals(name)), "the ? parameter keeps the text as it is");
+    }
+
     @Test void treesWateringsAndTotals() {
         Member edo = service.addMember("Edo", "edo@mail.kg");
         Member ann = service.addMember("Ann", "ann@mail.kg");
