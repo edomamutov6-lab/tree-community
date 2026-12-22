@@ -36,7 +36,7 @@
 ## Итоговый чек-лист сдачи (Appendix B Brief)
 | Пункт | Как проверено |
 |-------|---------------|
-| .exe ставится и работает на Windows без Java, база создаётся в домашней папке | сборка на GitHub Actions `windows-2022`; на ПК без Java — по [MANUAL_TEST.md](MANUAL_TEST.md), раздел «Чистый ПК» |
+| .exe ставится и работает на Windows без Java, база создаётся в домашней папке | сборка на GitHub Actions `windows-2022`; на ПК без Java — по [MANUAL_TEST.md](MANUAL_TEST.md), раздел «Установщик: чистый ПК без Java» |
 | Первый запуск просит аккаунт; вход обязателен; неверные пароли; блокировка | `AuthServiceTest` (14 тестов), ручная проверка |
 | Чувствительные столбцы нечитаемы в просмотрщике базы | `GardenDAOTest.emailAndLocationAreEncryptedInTheFile`, скриншот `screenshots/22-encrypted-columns.png` |
 | Backup и restore работают из программы | меню Database; `BackupTest` (5 тестов) |
