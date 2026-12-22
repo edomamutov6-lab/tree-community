@@ -3,7 +3,7 @@
 > ## Capstone Project «Programming Java» → папка [`capstone/`](capstone/README.md)
 > **Garden Registry** — Java 25 + JavaFX (FXML) + SQLite (JDBC): участники садового сообщества, деревья и поливы.
 >
-> **Установить (Windows, без Java):** `Garden Registry-1.0.0.exe` со страницы Releases.
+> **Установить (Windows, без Java):** `Garden Registry-1.0.0.exe` со страницы [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0).
 >
 > **Запустить из исходников:** нужен только JDK 25 (Maven скачает wrapper). Затем `cd capstone` и `.\mvnw.cmd javafx:run` — база (`garden.db`) создастся сама в `%USERPROFILE%\.garden-registry`. Тесты: `.\mvnw.cmd clean verify`.
 >
