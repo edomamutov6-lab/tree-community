@@ -34,7 +34,7 @@
 ## Быстрый старт (для разработки)
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net). Maven ставить не нужно: в папке есть **Maven wrapper** (`mvnw`, `mvnw.cmd`), он сам скачает Maven 3.9.11 при первом запуске.
 2. В папке `capstone`: `.\mvnw.cmd javafx:run` (Windows) или `./mvnw javafx:run` (Linux/macOS) — откроется окно, база `garden.db` создастся сама в `%USERPROFILE%\.garden-registry`. При первом запуске придумай имя и пароль (не меньше 8 символов, буква и цифра).
-3. Тесты: `.\mvnw.cmd clean verify` — `Tests run: 81, Failures: 0`.
+3. Тесты: `.\mvnw.cmd clean verify` — `Tests run: 82, Failures: 0`.
 
 ## Руководство, скринкаст, журнал ИИ
 - **Руководство пользователя (PDF):** [docs/UserGuide.pdf](docs/UserGuide.pdf) — установка и удаление, аккаунт и вход, все функции, резервная копия, забытый пароль, частые проблемы.
@@ -146,7 +146,7 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 3. Или один файл: `.\mvnw.cmd clean package`, потом `java -jar target/garden-registry-app.jar`.
 
 ## Тесты
-`.\mvnw.cmd clean verify` — 81 тест, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
+`.\mvnw.cmd clean verify` — 82 теста, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
 - `ModelTest` — классы модели;
 - `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта;
 - `GardenDAOTest` — настоящие запросы к SQLite: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период и недели с понедельника, экспорт, импорт CSV, повторный email, испорченный файл базы, папка в домашнем каталоге;
