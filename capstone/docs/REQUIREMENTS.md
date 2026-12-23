@@ -23,7 +23,7 @@
 ## Что сдаётся
 | Что | Состояние |
 |-----|-----------|
-| GitHub Release v1.0.0 с .exe | версия 1.0.0 в `pom.xml`; публикация релиза на странице Releases запускает сборку `.exe` и прикрепляет его (`.github/workflows/capstone.yml`) |
+| GitHub Release v1.0.0 с .exe | готово: [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0), `Garden.Registry-1.0.0.exe` (68 МБ) собран GitHub Actions на Windows и прикреплён 22 декабря |
 | Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 8 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
 | UserGuide (PDF, 5–10 страниц, скриншоты) | готово: [docs/UserGuide.pdf](UserGuide.pdf), 10 страниц, исходник `docs/user-guide/` |
 | Скринкаст 5–8 минут с голосом | в работе |
