@@ -24,6 +24,12 @@ class FieldCipherTest {
         assertEquals("", cipher.decrypt(cipher.encrypt("", "trees.location"), "trees.location"));
     }
 
+    @Test void storedValueIsIvThenCiphertextThenTag() {
+        String stored = cipher.encrypt("abc", "trees.location");
+        byte[] raw = Base64.getDecoder().decode(stored.substring(FieldCipher.PREFIX.length()));
+        assertEquals(12 + 3 + 16, raw.length, "12-byte IV + 3 bytes of text + 16-byte GCM tag");
+    }
+
     @Test void sameValueEncryptsDifferentlyEachTime() {
         assertNotEquals(cipher.encrypt("Park", "trees.location"), cipher.encrypt("Park", "trees.location"));
     }
