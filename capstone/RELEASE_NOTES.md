@@ -4,7 +4,7 @@ Desktop app for a garden community: members, the trees they plant and every wate
 Java 25 + JavaFX + SQLite (JDBC).
 
 ## Install
-1. Download `Garden Registry-1.0.0.exe` below and run it. No administrator rights and no Java needed.
+1. Download `Garden Registry-1.0.0.exe` below and run it. No administrator rights and no Java needed. The installer is not code-signed: if SmartScreen warns, choose More info → Run anyway; Smart App Control on Windows 11 may block it completely.
 2. Start **Garden Registry** from the Start menu or the desktop shortcut.
 3. On the first start, create your account. The database is kept in `%USERPROFILE%\.garden-registry\garden.db`.
 
