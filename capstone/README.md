@@ -21,7 +21,7 @@
 Релизы: [**Release v1.0.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0) — версия по заданию (`Garden Registry-1.0.0.exe`); [**Release v1.1.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.1.0) — обновление v1.0.0: то же самое плюс вкладка Friends; [**Release v1.2.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.2.0) — новый внешний вид (тёмная шапка, лаймовый акцент, шрифт Manrope), логика та же.
 
 1. Скачай `Garden Registry-1.2.0.exe` (или более ранний) со страницы релиза, раздел Assets. Новая версия ставится поверх старой, база остаётся.
-2. Запусти его. Установщик не подписан цифровой подписью: если SmartScreen предупреждает — **Подробнее → Выполнить в любом случае**; Smart App Control в Windows 11 может не пропустить его совсем (тогда — другой компьютер). Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
+2. Запусти его. Установщик не подписан цифровой подписью: если SmartScreen предупреждает — **Подробнее → Выполнить в любом случае**; Smart App Control в Windows 11 может не пропустить его совсем (тогда — другой компьютер или запуск из исходников, см. «Быстрый старт»: `.\mvnw.cmd javafx:run`, это та же версия 1.2.0). Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
 3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика. Второй ярлык **Garden Registry Second Account** открывает программу со вторым, отдельным аккаунтом (`second.db`) — так вкладку Friends можно попробовать на одном компьютере.
 4. База создаётся в `%USERPROFILE%\.garden-registry\garden.db`.
 
@@ -33,7 +33,7 @@
 2. Скрипт делает `.\mvnw.cmd clean package` → берёт `target\garden-registry-app.jar` (JavaFX и драйвер SQLite внутри) → вызывает `jpackage --type exe` с главным классом `kg.ecla.garden.Launcher`, иконкой, ярлыками в меню «Пуск» и на рабочем столе.
 3. Результат: `target\installer\Garden Registry-<версия>.exe` (~68 МБ, Java внутри).
 
-Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; при публикации Release (v1.0.0, v1.1.0) установщик прикрепляется к нему.
+Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; при публикации Release (v1.0.0, v1.1.0, v1.2.0) установщик прикрепляется к нему.
 
 ## Быстрый старт (для разработки)
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net). Maven ставить не нужно: в папке есть **Maven wrapper** (`mvnw`, `mvnw.cmd`), он сам скачает Maven 3.9.11 при первом запуске.
