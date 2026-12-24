@@ -41,6 +41,7 @@
             <Tab fx:id="wateringsTab" text="Waterings"><fx:include fx:id="waterings" source="waterings.fxml"/></Tab>
             <Tab fx:id="searchTab" text="Search"><fx:include fx:id="search" source="search.fxml"/></Tab>
             <Tab fx:id="reportsTab" text="Reports"><fx:include fx:id="reports" source="reports.fxml"/></Tab>
+            <Tab fx:id="friendsTab" text="Friends"><fx:include fx:id="friends" source="friends.fxml"/></Tab>
         </TabPane>
     </center>
     <bottom>
