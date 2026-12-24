@@ -14,7 +14,7 @@ import javafx.scene.layout.HBox;
 import kg.ecla.garden.security.Session;
 import kg.ecla.garden.service.GardenService;
 
-/** The window after login: six tabs, each with its own FXML file and controller, and a Log out button. */
+/** The window after login: seven tabs, each with its own FXML file and controller, and a Log out button. */
 public class MainController {
 
     @FXML private TabPane tabs;
@@ -40,6 +40,8 @@ public class MainController {
     @FXML private WateringsController wateringsController;
     @FXML private SearchController searchController;
     @FXML private ReportsController reportsController;
+    @FXML private FriendsController friendsController;
+    @FXML private Tab friendsTab;
 
     /**
      * @param onLogout goes back to the login screen with the given message
@@ -60,6 +62,7 @@ public class MainController {
         wateringsController.init(service);
         searchController.init(service);
         reportsController.init(service);
+        friendsController.init(session.username());
         connection.setText("Database: " + databaseFile);
         this.databaseFile = Path.of(databaseFile);
 
@@ -70,6 +73,7 @@ public class MainController {
             else if (now == wateringsTab) wateringsController.refresh();
             else if (now == searchTab) searchController.refresh();
             else if (now == reportsTab) reportsController.refresh();
+            else if (now == friendsTab) return; // nothing from the database here
             else membersController.refresh();
             updateReminder();
         });
@@ -107,6 +111,7 @@ public class MainController {
         wateringsController.clear();
         searchController.clear();
         reportsController.clear();
+        friendsController.clear();
         service = null;
         onLogout.accept(message);
     }
