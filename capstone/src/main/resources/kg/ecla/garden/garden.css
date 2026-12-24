@@ -182,9 +182,9 @@
 
 .separator .line { -fx-border-color: -line; }
 
-.menu-item:focused { -fx-background-color: #e8f8c8; }
-.menu-item:focused .label { -fx-text-fill: -ink; }
-.context-menu { -fx-background-radius: 10; -fx-background-color: white; -fx-border-color: -line; -fx-border-radius: 10; }
+.menu-item:focused { -fx-background-color: #B8F34A; }
+.menu-item:focused .label { -fx-text-fill: #0B1F17; }
+.context-menu { -fx-background-radius: 10; -fx-background-color: white; -fx-border-color: #dfe6da; -fx-border-radius: 10; -fx-padding: 4; }
 
 /* ---------- cards ---------- */
 .card {
@@ -335,3 +335,8 @@
 .dialog-pane > .content { -fx-padding: 16 18; }
 .dialog-pane > .content.label { -fx-text-fill: -ink; -fx-font-size: 13px; }
 .dialog-pane > .button-bar > .container { -fx-padding: 4 18 16 18; }
+
+/* the Database menu opens from the dark bar, but its items are dark text on white */
+.context-menu .menu-item .label, .top-bar .context-menu .label { -fx-text-fill: #0B1F17; }
+.context-menu .menu-item { -fx-padding: 6 14; -fx-background-radius: 8; }
+.context-menu .menu-item:focused { -fx-background-color: #B8F34A; }
