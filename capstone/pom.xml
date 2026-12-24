@@ -6,7 +6,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>kg.ecla</groupId>
     <artifactId>garden-registry</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <name>Garden Registry</name>
     <description>Capstone Project "Programming Java": JavaFX + FXML + SQLite (JDBC) - members, trees and waterings.</description>
     <properties>
