@@ -61,10 +61,7 @@ public class MemoryView extends NetGameView {
     @Override public void onRemote(int action, long value) {
         switch (action) {
             case LanRoom.GAME_MOVE -> game.flip((int) value, friendSymbol());
-            case LanRoom.GAME_NEW -> {
-                game.deal(value);
-                ctx.log(ctx.friendName() + " dealt a new game of Memory");
-            }
+            case LanRoom.GAME_NEW -> game.deal(value); // also sent once when the friend joins, so no chat line here
             case LanRoom.GAME_SYNC -> dealAndSend(); // the friend just joined and needs cards
             default -> { }
         }
