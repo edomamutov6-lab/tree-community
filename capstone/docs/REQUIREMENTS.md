@@ -24,9 +24,9 @@
 | Что | Состояние |
 |-----|-----------|
 | GitHub Release v1.0.0 с .exe | готово: [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0), `Garden.Registry-1.0.0.exe` (68 МБ) собран GitHub Actions на Windows и прикреплён 22 декабря |
-| Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 8 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
+| Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 9 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
 | UserGuide (PDF, 5–10 страниц, скриншоты) | готово: [docs/UserGuide.pdf](UserGuide.pdf), 10 страниц, исходник `docs/user-guide/` |
-| Скринкаст 5–8 минут с голосом | в работе |
+| Скринкаст 5–8 минут с голосом | записан: 6:53, 1080p, мой голос и субтитры; установка `.exe` (чистая Windows), первый аккаунт, неверный пароль, все функции, зашифрованные столбцы в DB Browser, backup и restore, код; загрузка на YouTube (по ссылке) — моя |
 | Презентация 8–10 слайдов (один о работе с ИИ) и защита кода | готово: [docs/presentation/Presentation.pdf](presentation/Presentation.pdf), 10 слайдов, слайд 9 — ИИ |
 
 ## Ошибки базы → понятные сообщения
@@ -41,7 +41,7 @@
 | Чувствительные столбцы нечитаемы в просмотрщике базы | `GardenDAOTest.emailAndLocationAreEncryptedInTheFile`, скриншот `screenshots/22-encrypted-columns.png` |
 | Backup и restore работают из программы | меню Database; `BackupTest` (5 тестов) |
 | Весь SQL — `PreparedStatement` с `?` | `GardenDAO`; `GardenDAOTest.sqlTypedIntoAFormIsSavedAsPlainText` |
-| Активная история, README, AI_LOG.md, Release v1.0.0 с .exe | 190+ коммитов с 7 декабря; [README](../README.md), [AI_LOG.md](../AI_LOG.md); релиз публикуется на странице Releases |
+| Активная история, README, AI_LOG.md, Release v1.0.0 с .exe | 190+ коммитов с 7 декабря; [README](../README.md), [AI_LOG.md](../AI_LOG.md); релиз v1.0.0 опубликован 22 декабря |
 | Нет `target/`, `.db` и паролей в репозитории | `.gitignore`: `target/`, `*.db`; пароль нигде не пишется (`AuthServiceTest.thePasswordItselfIsNeverInTheFile`) |
 | Руководство (PDF), ссылка на скринкаст и слайды на Moodle | [UserGuide.pdf](UserGuide.pdf), [Presentation.pdf](presentation/Presentation.pdf); ссылка на скринкаст — после записи |
 | Могу объяснить вход, шифрование, работу с базой и backup | [SECURITY.md](SECURITY.md), [DATABASE.md](DATABASE.md), [ARCHITECTURE.md](ARCHITECTURE.md) |
