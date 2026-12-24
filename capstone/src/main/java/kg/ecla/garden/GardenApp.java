@@ -9,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import kg.ecla.garden.controller.LoginController;
 import kg.ecla.garden.controller.MainController;
@@ -35,6 +36,7 @@ public class GardenApp extends Application {
 
     @Override public void start(Stage stage) {
         this.stage = stage;
+        loadFonts();
         try {
             dao = GardenDAO.inHomeFolder();
             dao.createTables(); // also checks that the database file can be opened
@@ -47,6 +49,17 @@ public class GardenApp extends Application {
         } catch (DataException e) {
             showDatabaseError(e);
             Platform.exit();
+        }
+    }
+
+    /** Manrope (SIL Open Font License, fonts/OFL.txt) is packed in the jar, so the app looks the same on every PC. */
+    private static void loadFonts() {
+        for (String face : new String[] {"Regular", "SemiBold", "Bold", "ExtraBold"}) {
+            try (var in = GardenApp.class.getResourceAsStream("fonts/Manrope-" + face + ".ttf")) {
+                if (in != null) Font.loadFont(in, 13);
+            } catch (IOException e) {
+                // no font: JavaFX uses the system font, the app still works
+            }
         }
     }
 
