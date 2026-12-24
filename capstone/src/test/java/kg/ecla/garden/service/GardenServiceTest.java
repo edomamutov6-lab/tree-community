@@ -53,6 +53,15 @@ class GardenServiceTest {
         assertMessage("one decimal", () -> service.addWatering(apple, edo, today, "2.25"));
     }
 
+    /** The screencast shows these two sentences on screen, so they are checked word for word. */
+    @Test void messagesShownInTheScreencastAreWholeSentences() {
+        ValidationException email = assertThrows(ValidationException.class, () -> service.addMember("Dana", "dana.example.com"));
+        assertEquals("Email must look like name@example.com.", email.getMessage());
+        ValidationException liters = assertThrows(ValidationException.class,
+                () -> service.addWatering(apple, edo, LocalDate.now(), "two"));
+        assertEquals("Liters must be a number, for example 2.5.", liters.getMessage());
+    }
+
     @Test void litersAcceptCommaOrDot() {
         assertEquals(new BigDecimal("2.5"), GardenService.liters("2,5"));
         assertEquals(new BigDecimal("2.5"), GardenService.liters(" 2.5 "));
