@@ -3,11 +3,13 @@
 [![Garden Registry CI](https://github.com/edomamutov6-lab/tree-community/actions/workflows/capstone.yml/badge.svg)](https://github.com/edomamutov6-lab/tree-community/actions/workflows/capstone.yml)
 
 Настольное приложение на **Java 25 + JavaFX (FXML) + SQLite (JDBC)**: участники садового сообщества, деревья, которые они посадили, и каждый полив.
-Одно окно, 6 вкладок на FXML, связанные таблицы с JOIN, один DAO-класс со всеми запросами (`PreparedStatement`), проверка ввода, понятные сообщения об ошибках, отчёт. База — один файл в домашней папке пользователя, сервер не нужен.
+Одно окно, 7 вкладок на FXML, связанные таблицы с JOIN, один DAO-класс со всеми запросами (`PreparedStatement`), проверка ввода, понятные сообщения об ошибках, отчёт. База — один файл в домашней папке пользователя, сервер не нужен.
 
 **Вход по паролю:** при первом запуске создаётся аккаунт, потом каждый раз сначала экран входа. Пароль хранится только как хеш PBKDF2 с солью, после 5 неверных попыток вход закрыт на 30 секунд, кнопка **Log out** вверху окна. Подробно — [docs/SECURITY.md](docs/SECURITY.md).
 
 **Шифрование:** email участников и места деревьев хранятся в файле зашифрованными (AES-256-GCM), ключ получается из пароля при входе и хранится только в памяти.
+
+**Друзья (из первой версии проекта, Tree Community):** вкладка **Friends** соединяет две программы в одной сети: комната с 4-значным кодом, чат, голосовой звонок и 5 игр на двоих (крестики-нолики, камень-ножницы-бумага, Connect Four, Dots and Boxes, Memory). Ничего из этого не сохраняется в базу. Подробно — раздел «Друзья» ниже.
 
 **Резервная копия:** меню **Database → Back up...** сохраняет всю базу в выбранный файл, **Restore from backup...** возвращает её (файл сначала проверяется, текущая база сохраняется как `garden.db.before-restore`).
 
@@ -16,9 +18,9 @@
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
 ## Установка на Windows (без Java)
-1. Скачай `Garden Registry-1.0.0.exe` со страницы [**Release v1.0.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0) (раздел Assets).
+1. Скачай `Garden Registry-1.1.0.exe` со страницы [**Release v1.1.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.1.0) (прошлая версия без вкладки Friends — [v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0)) (раздел Assets).
 2. Запусти его. Установщик не подписан цифровой подписью: если SmartScreen предупреждает — **Подробнее → Выполнить в любом случае**; Smart App Control в Windows 11 может не пропустить его совсем (тогда — другой компьютер). Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
-3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика.
+3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика. Второй ярлык **Garden Registry Second Account** открывает программу со вторым, отдельным аккаунтом (`second.db`) — так вкладку Friends можно попробовать на одном компьютере.
 4. База создаётся в `%USERPROFILE%\.garden-registry\garden.db`.
 
 **Удаление:** Параметры → Приложения → Установленные приложения → Garden Registry → Удалить. Файл базы в `%USERPROFILE%\.garden-registry` при этом **остаётся** (вдруг данные ещё нужны) — удали папку вручную, если они не нужны.
@@ -29,7 +31,7 @@
 2. Скрипт делает `.\mvnw.cmd clean package` → берёт `target\garden-registry-app.jar` (JavaFX и драйвер SQLite внутри) → вызывает `jpackage --type exe` с главным классом `kg.ecla.garden.Launcher`, иконкой, ярлыками в меню «Пуск» и на рабочем столе.
 3. Результат: `target\installer\Garden Registry-<версия>.exe` (~68 МБ, Java внутри).
 
-Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; для тега `v1.0.0` установщик прикрепляется к Release.
+Тот же скрипт запускает GitHub Actions на Windows (`.github/workflows/capstone.yml`) при каждом изменении; при публикации Release (v1.0.0, v1.1.0) установщик прикрепляется к нему.
 
 ## Быстрый старт (для разработки)
 1. Установи **JDK 25** (например, Temurin 25: https://adoptium.net). Maven ставить не нужно: в папке есть **Maven wrapper** (`mvnw`, `mvnw.cmd`), он сам скачает Maven 3.9.11 при первом запуске.
@@ -65,6 +67,7 @@
 | **Trees** | посадить дерево (вид, место, дата, кто посадил); клик по строке — редактирование; удалить выбранное (сначала спросит подтверждение) |
 | **Waterings** | записать полив (дерево, кто, дата, литры); клик по строке — редактирование; удалить выбранный; список всех поливов |
 | **Search** | поиск деревьев по виду или месту и по тому, кто посадил; история поливов выбранного дерева и сумма литров; **Export CSV…** — сохранить найденное в файл для Excel |
+| **Friends** | комната по Wi-Fi (Open a room / Join по IP и коду), чат, звонок (Call / Accept / Decline / Hang up / Mute), 5 игр на двоих |
 | **Reports** | отчёт за период: даты «с» и «по» или кнопки Last 30 days / This month / This year; 5 цифр (поливы, литры, литров в день, сколько участников поливали, сколько деревьев получили воду), линейный график литров по неделям, таблицы «кто полил больше» и «какое дерево получило больше»; **Export report…** в CSV |
 
 **Напоминание о поливе:** если какие-то деревья не поливали 7 дней, вверху окна горит оранжевая плашка «N trees need water» с кнопкой Show. После полива число сразу уменьшается.
@@ -76,6 +79,16 @@
 | ![Members](docs/screenshots/02-members-edit.png) | ![Search](docs/screenshots/05-search.png) |
 | **Trees** | **Waterings** |
 | ![Trees](docs/screenshots/03-trees.png) | ![Waterings](docs/screenshots/04-waterings.png) |
+
+## Друзья: чат, звонок и игры
+Эта часть перенесена из первой версии проекта (Tree Community, папка `src/` в корне репозитория) почти без изменений, только в пакет `kg.ecla.garden.community`.
+1. Первый нажимает **Open a room**: программа показывает IP компьютера, порт (5555) и 4-значный код.
+2. Второй вводит IP и код и нажимает **Join**.
+3. Чат (до 500 символов), звонок (TCP-сигналы + голос по UDP 5556 через `javax.sound`), игры: ходы приходят другому сразу.
+
+Проверка на одном компьютере: обычный ярлык и **Garden Registry Second Account** (или `java -jar target/garden-registry-app.jar --second`), во втором окне IP `127.0.0.1`. Чат и игры работают; звук звонка — только между двумя компьютерами с микрофоном. Трафик в локальной сети не шифруется, поэтому в чат не стоит писать пароли (см. [docs/SECURITY.md](docs/SECURITY.md)).
+
+![Friends в двух окнах](docs/screenshots/23-friends-two-windows.png)
 
 ## Схема базы
 ```
@@ -105,7 +118,7 @@ JOIN используется во вкладках Trees, Waterings, Search и 
 
 ## Слои
 ```
-FXML (setup, login, main, dashboard, members, trees, waterings, search, reports)   внешний вид окон
+FXML (setup, login, main, dashboard, members, trees, waterings, search, reports, friends)   внешний вид окон
 garden.css                                        немного цвета поверх стандартного вида JavaFX
 controller/*Controller.java                      события кнопок, вывод сообщений
 service/AuthService.java                         первый аккаунт, вход, блокировка
@@ -113,6 +126,7 @@ service/GardenService.java                       проверка ввода, ш
 security/PasswordHasher, FieldCipher, Session    PBKDF2, AES-GCM, ключ текущего входа (только в памяти)
 db/GardenDAO.java                                все JDBC-запросы (PreparedStatement с ?), подключение, резервная копия
 SQLite-файл garden.db: members, trees, waterings, users
+community/LanRoom, VoiceCall, game/*, ui/*      Friends: комната по сети, звонок, правила и доски игр (в базу не пишут)
 ```
 Модель: `model/Member.java`, `model/Tree.java`, `model/Watering.java`, `model/UserAccount.java` — простые классы; `model/Report.java` — итоги отчёта за период.
 Пакет `kg.ecla.garden`, модуль описан в `src/main/java/module-info.java` (`java.sql`, драйвер `org.xerial.sqlitejdbc`, `opens` для JavaFX). Установщик и jar запускают приложение через `Launcher` на classpath, потому что драйвер SQLite — не полный модуль.
@@ -146,7 +160,7 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 3. Или один файл: `.\mvnw.cmd clean package`, потом `java -jar target/garden-registry-app.jar`.
 
 ## Тесты
-`.\mvnw.cmd clean verify` — 84 теста, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
+`.\mvnw.cmd clean verify` — 120 тестов, все работают без настройки (база для тестов — временный файл, который создаётся и удаляется сам):
 - `ModelTest` — классы модели;
 - `GardenServiceTest` — все проверки ввода, разбор и запись CSV, проверка периода отчёта;
 - `GardenDAOTest` — настоящие запросы к SQLite: добавление, редактирование, списки, поиск (в том числе `'` и `%` в тексте поиска), удаление, цифры Dashboard, отчёт за период и недели с понедельника, экспорт, импорт CSV, повторный email, испорченный файл базы, папка в домашнем каталоге;
@@ -154,6 +168,9 @@ sqlite3 %USERPROFILE%\.garden-registry\garden.db < sample-data.sql
 - `ErrorMessagesTest` — каждый код ошибки SQLite превращается в понятную фразу;
 - `PasswordHasherTest` — PBKDF2: эталонное значение из RFC 7914, соль, неверный пароль;
 - `FieldCipherTest` — AES-GCM: расшифровка, случайный IV, подделка, чужой ключ и чужой столбец, затёртый ключ;
+- `community/game/*Test` — правила 5 игр (победа, ничья, ходы не по очереди);
+- `LanRoomTest` — настоящая комната на localhost: чат, звонок, ход в игре, неверный код;
+- `LauncherTest` — `--second` и `--db=` выбирают отдельный файл базы;
 - `AuthServiceTest` — первый аккаунт, правила пароля, вход, блокировка после 5 попыток и её конец (часы в тесте передвигаются вручную).
 
 ## Что проверено вручную
