@@ -155,12 +155,14 @@ public class MainController {
 
     private static void info(String header, String text) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, text);
+        Messages.style(alert);
         alert.setHeaderText(header);
         alert.showAndWait();
     }
 
     private static void error(String header, RuntimeException e) {
         Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage());
+        Messages.style(alert);
         alert.setHeaderText(header);
         alert.showAndWait();
     }

@@ -318,3 +318,20 @@
     -fx-text-fill: -ink;
 }
 .combo-box-popup .list-view { -fx-background-radius: 10; -fx-border-radius: 10; }
+
+/* ---------- dialogs (confirmations, errors, "Backup saved") ---------- */
+.dialog-pane { -fx-background-color: white; -fx-padding: 0; }
+.dialog-pane > .header-panel {
+    -fx-background-color: -paper;
+    -fx-border-color: transparent transparent -line transparent;
+    -fx-padding: 14 18;
+}
+.dialog-pane > .header-panel .label {
+    -fx-font-family: "Manrope ExtraBold", "Manrope";
+    -fx-font-weight: bold;
+    -fx-font-size: 15px;
+    -fx-text-fill: -ink;
+}
+.dialog-pane > .content { -fx-padding: 16 18; }
+.dialog-pane > .content.label { -fx-text-fill: -ink; -fx-font-size: 13px; }
+.dialog-pane > .button-bar > .container { -fx-padding: 4 18 16 18; }

@@ -118,6 +118,7 @@ public class GardenApp extends Application {
     private static void showDatabaseError(DataException e) {
         Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage()
                 + "\n\nThe database file is kept in the folder " + GardenDAO.FOLDER + " in your home folder (see README.md).");
+        alert.getDialogPane().getStylesheets().add(GardenApp.class.getResource("garden.css").toExternalForm());
         alert.setHeaderText("Cannot open the database");
         alert.showAndWait();
     }

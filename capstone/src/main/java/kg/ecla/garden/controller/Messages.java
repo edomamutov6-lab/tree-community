@@ -35,6 +35,7 @@ final class Messages {
         problem(status, e.getMessage());
         if (e instanceof DataException || e instanceof FieldCipher.CryptoException) {
             Alert alert = new Alert(Alert.AlertType.ERROR, e.getMessage());
+            style(alert);
             alert.setHeaderText("Database problem");
             alert.show();
         } else if (!(e instanceof ValidationException)) {
@@ -50,7 +51,14 @@ final class Messages {
      */
     static boolean confirm(String question) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.OK, ButtonType.CANCEL);
+        style(alert);
         alert.setHeaderText("Please confirm");
         return alert.showAndWait().filter(ButtonType.OK::equals).isPresent();
+    }
+
+    /** Gives a dialog the same look as the main window (garden.css). */
+    public static void style(Alert alert) {
+        var css = Messages.class.getResource("/kg/ecla/garden/garden.css");
+        if (css != null) alert.getDialogPane().getStylesheets().add(css.toExternalForm());
     }
 }
