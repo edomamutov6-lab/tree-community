@@ -25,7 +25,7 @@
 | Что | Состояние |
 |-----|-----------|
 | GitHub Release v1.0.0 с .exe | готово (версия 1.1.0 с вкладкой Friends выходит следующим релизом): [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0), `Garden.Registry-1.0.0.exe` (68 МБ) собран GitHub Actions на Windows и прикреплён 22 декабря |
-| Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 9 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
+| Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 10 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
 | UserGuide (PDF, 5–10 страниц, скриншоты) | готово: [docs/UserGuide.pdf](UserGuide.pdf), 10 страниц, исходник `docs/user-guide/` |
 | Скринкаст 5–8 минут с голосом | записан: 6:53, 1080p, мой голос и субтитры; установка `.exe` (чистая Windows), первый аккаунт, неверный пароль, все функции, зашифрованные столбцы в DB Browser, backup и restore, код; загрузка на YouTube (по ссылке) — моя |
 | Презентация 8–10 слайдов (один о работе с ИИ) и защита кода | готово: [docs/presentation/Presentation.pdf](presentation/Presentation.pdf), 10 слайдов, слайд 9 — ИИ |
