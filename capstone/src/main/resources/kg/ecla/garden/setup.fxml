@@ -21,7 +21,7 @@
         <TextField fx:id="usernameField" promptText="e.g. edo" prefColumnCount="20" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
         <Label text="Password" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <PasswordField fx:id="passwordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        <Label text="Repeat password" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label text="Repeat password" minWidth="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <PasswordField fx:id="repeatField" onAction="#onCreate" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
     </GridPane>
     <Label text="Password: at least 8 characters with a letter and a digit. It can't be recovered, so remember it."
