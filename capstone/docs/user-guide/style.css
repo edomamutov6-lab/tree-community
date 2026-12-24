@@ -1,5 +1,5 @@
 @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
-body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #222; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10pt; line-height: 1.36; color: #222; }
 header#title-block-header { text-align: center; padding: 70mm 0 0 0; page-break-after: always; }
 h1.title { font-size: 26pt; color: #1e6b22; margin-bottom: 6mm; }
 p.subtitle { font-size: 14pt; color: #555; }
@@ -30,3 +30,4 @@ p > img { display: inline-block; max-width: 48%; margin: 1mm 0.5%; vertical-alig
 header#title-block-header { padding: 60mm 0 0 0; page-break-after: always; }
 header#title-block-header { padding: 18mm 0 8mm 0; page-break-after: auto; border-bottom: 3px solid #1e6b22; margin-bottom: 4mm; }
 img[src*="22-encrypted"] { max-height: 80mm; }
+table td, table th { font-size: 8.8pt; line-height: 1.25; padding: 1.2mm 2mm; }
