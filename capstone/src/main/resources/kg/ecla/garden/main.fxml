@@ -9,13 +9,14 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 
 <!-- The main window: one tab per form. Each tab is its own FXML file with its own controller. -->
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="kg.ecla.garden.controller.MainController" prefWidth="900" prefHeight="680" stylesheets="@garden.css">
     <top>
-        <HBox spacing="12" alignment="CENTER_LEFT">
-            <padding><Insets top="10" left="12" right="12" bottom="6"/></padding>
+        <HBox spacing="12" alignment="CENTER_LEFT" styleClass="top-bar">
+            <StackPane styleClass="logo-dot"><Label text="G"/></StackPane>
             <Label text="Garden Registry" styleClass="app-title"/>
             <Region HBox.hgrow="ALWAYS"/>
             <!-- watering reminder: shown when some trees were not watered for 7 days -->
