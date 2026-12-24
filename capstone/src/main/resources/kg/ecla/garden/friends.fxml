@@ -14,8 +14,7 @@
 <!-- Form 7: talk to a friend on the same Wi-Fi: a room with a 4-digit code, chat, a voice call and five games. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.garden.controller.FriendsController" spacing="8">
-    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Friends on the same Wi-Fi" styleClass="section-title"/>
+    <padding><Insets top="8" right="12" bottom="8" left="12"/></padding>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <Label text="Port"/>
         <TextField fx:id="portField" text="5555" prefColumnCount="5"/>
@@ -27,10 +26,10 @@
         <Button fx:id="leaveButton" text="Leave" onAction="#onLeave" disable="true"/>
     </HBox>
     <Label fx:id="roomStatus" wrapText="true" styleClass="hint" text="Open a room and tell your friend the IP and the code, or join your friend's room."/>
-    <HBox spacing="12" VBox.vgrow="ALWAYS">
+    <HBox spacing="12" VBox.vgrow="ALWAYS" minHeight="0">
         <VBox spacing="6" prefWidth="400" minWidth="400" HBox.hgrow="NEVER">
             <Label text="Chat" styleClass="section-title"/>
-            <ListView fx:id="chatList" prefHeight="200" VBox.vgrow="ALWAYS"/>
+            <ListView fx:id="chatList" prefHeight="120" minHeight="70" VBox.vgrow="ALWAYS"/>
             <HBox spacing="6">
                 <TextField fx:id="messageField" promptText="message" HBox.hgrow="ALWAYS" onAction="#onSend"/>
                 <Button fx:id="sendButton" text="Send" onAction="#onSend" disable="true"/>
@@ -49,7 +48,7 @@
         <VBox spacing="6" HBox.hgrow="ALWAYS">
             <Label text="Games" styleClass="section-title"/>
             <FlowPane fx:id="gameButtons" hgap="6" vgap="6"/>
-            <StackPane fx:id="gameArea" VBox.vgrow="ALWAYS" alignment="TOP_CENTER"/>
+            <StackPane fx:id="gameArea" VBox.vgrow="ALWAYS" alignment="TOP_CENTER" styleClass="game-area" minHeight="0" prefHeight="300"/>
         </VBox>
     </HBox>
 </VBox>

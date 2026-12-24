@@ -10,8 +10,10 @@
 <!-- First start: create the one account of the app. Shown only while the users table is empty. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.garden.controller.SetupController"
-      spacing="12" alignment="CENTER" prefWidth="460" prefHeight="420" stylesheets="@garden.css">
-    <padding><Insets top="24" right="32" bottom="24" left="32"/></padding>
+      alignment="CENTER" prefWidth="480" prefHeight="480" stylesheets="@garden.css" styleClass="auth-root">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <VBox spacing="12" alignment="CENTER" styleClass="auth-card" maxWidth="420">
+    <Label text="SECURE · LOCAL · ENCRYPTED" styleClass="auth-badge"/>
     <Label text="Garden Registry" styleClass="app-title"/>
     <Label text="Welcome! Create your account. You will need it every time you open the app." wrapText="true"/>
     <GridPane hgap="8" vgap="8" alignment="CENTER">
@@ -19,11 +21,12 @@
         <TextField fx:id="usernameField" promptText="e.g. edo" prefColumnCount="20" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
         <Label text="Password" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
         <PasswordField fx:id="passwordField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-        <Label text="Repeat password" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <Label text="Repeat password" minWidth="-Infinity" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
         <PasswordField fx:id="repeatField" onAction="#onCreate" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
     </GridPane>
     <Label text="Password: at least 8 characters with a letter and a digit. It can't be recovered, so remember it."
            styleClass="hint" wrapText="true"/>
     <Button text="Create account" onAction="#onCreate" defaultButton="true"/>
     <Label fx:id="status" wrapText="true"/>
+    </VBox>
 </VBox>

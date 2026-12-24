@@ -1,5 +1,5 @@
 ---
-title: "Garden Registry 1.1.0 — руководство пользователя"
+title: "Garden Registry 1.2.0 — руководство пользователя"
 subtitle: "Учёт участников садового сообщества, деревьев и поливов"
 author: "Eldiyar Mamutov · Capstone Project, Java Programming Language, Fall 2026"
 ---
@@ -20,8 +20,8 @@ author: "Eldiyar Mamutov · Capstone Project, Java Programming Language, Fall 20
 
 # 2. Установка
 
-1. Откройте страницу программы на GitHub: **github.com/edomamutov6-lab/tree-community → Releases → v1.1.0**.
-2. В разделе **Assets** скачайте файл **`Garden Registry-1.1.0.exe`** (около 70 МБ).
+1. Откройте страницу программы на GitHub: **github.com/edomamutov6-lab/tree-community → Releases → v1.2.0**.
+2. В разделе **Assets** скачайте файл **`Garden Registry-1.2.0.exe`** (около 70 МБ).
 3. Запустите скачанный файл двойным щелчком.
    - Если Windows показывает синее окно «Windows защитила ваш компьютер» (так бывает с программами без цифровой подписи), нажмите **Подробнее → Выполнить в любом случае**.
 4. Программа спросит папку для установки. Можно оставить предложенную (`C:\Users\<ваше имя>\AppData\Local\Garden Registry`) и нажать **Install**. Права администратора не нужны: программа ставится только для вас.
@@ -79,7 +79,7 @@ author: "Eldiyar Mamutov · Capstone Project, Java Programming Language, Fall 20
 
 # 6. Главное окно и Dashboard
 
-После входа открывается главное окно. Вверху: название, напоминание о поливе (оранжевая плашка), меню **Database**, имя пользователя и кнопка **Log out**. Ниже — 6 вкладок. Внизу окна написано, где лежит файл базы.
+После входа открывается главное окно. Вверху: название, напоминание о поливе (лаймовая плашка), меню **Database**, имя пользователя и кнопка **Log out**. Ниже — 7 вкладок. Внизу окна написано, где лежит файл базы.
 
 ![Dashboard](../screenshots/01-dashboard.png){width=80%}
 

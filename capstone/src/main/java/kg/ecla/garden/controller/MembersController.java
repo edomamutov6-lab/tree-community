@@ -129,6 +129,7 @@ public class MembersController {
             } else {
                 Messages.problem(status, text + " " + result.problems().size() + " row(s) skipped.");
                 Alert alert = new Alert(Alert.AlertType.WARNING, String.join("\n", result.problems()));
+                Messages.style(alert);
                 alert.setHeaderText(text + " These rows were skipped:");
                 alert.show();
             }

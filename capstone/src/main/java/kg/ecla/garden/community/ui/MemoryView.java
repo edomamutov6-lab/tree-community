@@ -42,7 +42,7 @@ public class MemoryView extends NetGameView {
             int index = i;
             Button b = new Button();
             b.getStyleClass().add("memory-card");
-            b.setPrefSize(62, 62);
+            b.setPrefSize(54, 54);
             b.setOnAction(e -> flip(index));
             cards[i] = b;
             grid.add(b, i % 4, i / 4);

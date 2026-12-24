@@ -33,7 +33,7 @@ public class TicTacToeView extends NetGameView {
             int index = i;
             Button b = new Button(" ");
             b.getStyleClass().add("ttt-cell");
-            b.setPrefSize(80, 80);
+            b.setPrefSize(72, 72);
             b.setOnAction(e -> play(index));
             cells[i] = b;
             grid.add(b, i % 3, i / 3);
@@ -68,6 +68,9 @@ public class TicTacToeView extends NetGameView {
         for (int i = 0; i < 9; i++) {
             char c = game.cell(i);
             cells[i].setText(c == 0 || c == ' ' ? " " : String.valueOf(c));
+            cells[i].getStyleClass().removeAll("mark-x", "mark-o");
+            if (c == 'X') cells[i].getStyleClass().add("mark-x");
+            if (c == 'O') cells[i].getStyleClass().add("mark-o");
         }
         setStatus(turnStatus(game.result(), game.getTurn(), null));
     }
