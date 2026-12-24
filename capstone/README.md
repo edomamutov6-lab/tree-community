@@ -18,7 +18,9 @@
 ![Dashboard](docs/screenshots/01-dashboard.png)
 
 ## Установка на Windows (без Java)
-1. Скачай `Garden Registry-1.1.0.exe` со страницы [**Release v1.1.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.1.0) (прошлая версия без вкладки Friends — [v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0)) (раздел Assets).
+Релизы: [**Release v1.0.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0) — версия по заданию (`Garden Registry-1.0.0.exe`); [**Release v1.1.0**](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.1.0) — обновление v1.0.0: то же самое плюс вкладка Friends.
+
+1. Скачай `Garden Registry-1.1.0.exe` (или `1.0.0`) со страницы релиза, раздел Assets. Установка 1.1.0 поверх 1.0.0 обновляет программу, база остаётся.
 2. Запусти его. Установщик не подписан цифровой подписью: если SmartScreen предупреждает — **Подробнее → Выполнить в любом случае**; Smart App Control в Windows 11 может не пропустить его совсем (тогда — другой компьютер). Права администратора не нужны: программа ставится только для текущего пользователя (по умолчанию в `%LOCALAPPDATA%\Garden Registry`), папку можно выбрать.
 3. Открой **Garden Registry** из меню «Пуск» или ярлыком на рабочем столе. Java ставить не нужно — она уже внутри установщика. Второй ярлык **Garden Registry Second Account** открывает программу со вторым, отдельным аккаунтом (`second.db`) — так вкладку Friends можно попробовать на одном компьютере.
 4. База создаётся в `%USERPROFILE%\.garden-registry\garden.db`.
