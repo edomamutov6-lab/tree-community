@@ -33,7 +33,7 @@ public class TicTacToeView extends NetGameView {
             int index = i;
             Button b = new Button(" ");
             b.getStyleClass().add("ttt-cell");
-            b.setPrefSize(80, 80);
+            b.setPrefSize(72, 72);
             b.setOnAction(e -> play(index));
             cells[i] = b;
             grid.add(b, i % 3, i / 3);

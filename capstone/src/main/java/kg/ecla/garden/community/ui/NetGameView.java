@@ -5,6 +5,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import kg.ecla.garden.community.LanRoom;
 
@@ -65,12 +66,14 @@ public abstract class NetGameView {
         Label rulesLabel = new Label(rules());
         rulesLabel.getStyleClass().add("chat-hint");
         rulesLabel.setWrapText(true);
+        rulesLabel.setMinHeight(Region.USE_PREF_SIZE);
         status = new Label();
         status.getStyleClass().add("call-status");
         status.setWrapText(true);
         Button again = new Button("New game");
         again.setOnAction(e -> newGame());
-        VBox pane = new VBox(12, rulesLabel, buildBoard(), status, again);
+        status.setMinHeight(Region.USE_PREF_SIZE);
+        VBox pane = new VBox(8, rulesLabel, buildBoard(), status, again);
         pane.setAlignment(Pos.TOP_CENTER);
         refresh();
         return pane;

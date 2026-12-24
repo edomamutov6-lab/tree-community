@@ -16,7 +16,7 @@ import kg.ecla.garden.community.LanRoom;
 /** Dots and Boxes: click between two dots to draw a line; close a box to own it and go again. */
 public class DotsAndBoxesView extends NetGameView {
 
-    private static final double GAP = 70;
+    private static final double GAP = 56;
     private static final double MARGIN = 16;
     private static final Color FREE = Color.web("#e3e9dd");
     private static final Color DRAWN = Color.web("#0B1F17");

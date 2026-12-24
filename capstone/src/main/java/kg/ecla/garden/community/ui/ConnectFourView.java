@@ -33,14 +33,14 @@ public class ConnectFourView extends NetGameView {
 
     @Override protected Node buildBoard() {
         GridPane grid = new GridPane();
-        grid.setHgap(5);
-        grid.setVgap(5);
+        grid.setHgap(4);
+        grid.setVgap(4);
         grid.getStyleClass().add("c4-board");
         grid.setMaxWidth(GridPane.USE_PREF_SIZE);
         for (int r = 0; r < ConnectFour.ROWS; r++) {
             for (int c = 0; c < ConnectFour.COLS; c++) {
                 int col = c;
-                Circle disc = new Circle(16, EMPTY);
+                Circle disc = new Circle(14, EMPTY);
                 StackPane slot = new StackPane(disc);
                 slot.setCursor(Cursor.HAND);
                 slot.setOnMouseClicked(e -> play(col));
