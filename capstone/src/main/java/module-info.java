@@ -8,6 +8,7 @@ module kg.ecla.garden {
     requires javafx.fxml;
     requires java.sql;                                   // JDBC API
     requires org.xerial.sqlitejdbc;                      // SQLite driver
+    requires java.desktop;                               // javax.sound for the voice call
 
     exports kg.ecla.garden;                              // JavaFX starts GardenApp
     opens kg.ecla.garden.model to javafx.base;           // TableView columns read the getters
