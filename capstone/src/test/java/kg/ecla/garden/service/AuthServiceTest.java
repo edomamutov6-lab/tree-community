@@ -113,6 +113,15 @@ class AuthServiceTest {
         assertEquals(null, dao.findAccount().lockedUntil());
     }
 
+    @Test void lastAttemptIsWrittenInTheSingular() {
+        create();
+        for (int i = 1; i < AuthService.MAX_ATTEMPTS - 1; i++) {
+            assertThrows(ValidationException.class, () -> auth.login("edo", "wrong-pass1".toCharArray()));
+        }
+        ValidationException e = assertThrows(ValidationException.class, () -> auth.login("edo", "wrong-pass1".toCharArray()));
+        assertEquals("Invalid username or password. 1 attempt left.", e.getMessage());
+    }
+
     @Test void afterTheLockTheCountStartsAgain() {
         create();
         for (int i = 0; i < AuthService.MAX_ATTEMPTS; i++) {
