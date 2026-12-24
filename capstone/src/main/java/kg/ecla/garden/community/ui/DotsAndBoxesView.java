@@ -18,10 +18,10 @@ public class DotsAndBoxesView extends NetGameView {
 
     private static final double GAP = 70;
     private static final double MARGIN = 16;
-    private static final Color FREE = Color.web("#e0e0e0");
-    private static final Color DRAWN = Color.web("#2e6b34");
-    private static final Color X_BOX = Color.web("#ef9a9a");
-    private static final Color O_BOX = Color.web("#90caf9");
+    private static final Color FREE = Color.web("#e3e9dd");
+    private static final Color DRAWN = Color.web("#0B1F17");
+    private static final Color X_BOX = Color.web("#dcf5ad");
+    private static final Color O_BOX = Color.web("#ffd2c2");
 
     private final DotsAndBoxes game = new DotsAndBoxes();
     private final Line[] lines = new Line[DotsAndBoxes.LINES];
@@ -55,7 +55,7 @@ public class DotsAndBoxesView extends NetGameView {
                 box.setFill(Color.TRANSPARENT);
                 Text label = new Text(x(c) + GAP / 2 - 6, y(r) + GAP / 2 + 7, "");
                 label.setFont(Font.font("System", FontWeight.BOLD, 20));
-                label.setFill(Color.web("#37474f"));
+                label.setFill(Color.web("#12372A"));
                 boxes[r * n + c] = box;
                 boxLabels[r * n + c] = label;
                 pane.getChildren().addAll(box, label);
@@ -68,7 +68,7 @@ public class DotsAndBoxesView extends NetGameView {
             for (int c = 0; c <= n; c++) addLine(pane, DotsAndBoxes.vertical(r, c), x(c), y(r), x(c), y(r + 1));
         }
         for (int r = 0; r <= n; r++) {
-            for (int c = 0; c <= n; c++) pane.getChildren().add(new Circle(x(c), y(r), 6, Color.web("#37474f")));
+            for (int c = 0; c <= n; c++) pane.getChildren().add(new Circle(x(c), y(r), 6, Color.web("#12372A")));
         }
         return pane;
     }
@@ -78,7 +78,7 @@ public class DotsAndBoxesView extends NetGameView {
         line.setStrokeWidth(8);
         line.setCursor(Cursor.HAND);
         line.setOnMouseClicked(e -> play(index));
-        line.setOnMouseEntered(e -> { if (!game.isDrawn(index)) line.setStroke(Color.web("#a5d6a7")); });
+        line.setOnMouseEntered(e -> { if (!game.isDrawn(index)) line.setStroke(Color.web("#B8F34A")); });
         line.setOnMouseExited(e -> { if (!game.isDrawn(index)) line.setStroke(FREE); });
         lines[index] = line;
         pane.getChildren().add(line);
