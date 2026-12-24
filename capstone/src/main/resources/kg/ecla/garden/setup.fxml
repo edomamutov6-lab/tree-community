@@ -10,8 +10,10 @@
 <!-- First start: create the one account of the app. Shown only while the users table is empty. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.garden.controller.SetupController"
-      spacing="12" alignment="CENTER" prefWidth="460" prefHeight="420" stylesheets="@garden.css">
-    <padding><Insets top="24" right="32" bottom="24" left="32"/></padding>
+      alignment="CENTER" prefWidth="480" prefHeight="480" stylesheets="@garden.css" styleClass="auth-root">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <VBox spacing="12" alignment="CENTER" styleClass="auth-card" maxWidth="420">
+    <Label text="SECURE · LOCAL · ENCRYPTED" styleClass="auth-badge"/>
     <Label text="Garden Registry" styleClass="app-title"/>
     <Label text="Welcome! Create your account. You will need it every time you open the app." wrapText="true"/>
     <GridPane hgap="8" vgap="8" alignment="CENTER">
@@ -26,4 +28,5 @@
            styleClass="hint" wrapText="true"/>
     <Button text="Create account" onAction="#onCreate" defaultButton="true"/>
     <Label fx:id="status" wrapText="true"/>
+    </VBox>
 </VBox>

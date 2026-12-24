@@ -10,8 +10,10 @@
 <!-- Login screen: shown before anything else. 5 wrong passwords lock the login for 30 seconds. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.garden.controller.LoginController"
-      spacing="12" alignment="CENTER" prefWidth="460" prefHeight="360" stylesheets="@garden.css">
-    <padding><Insets top="24" right="32" bottom="24" left="32"/></padding>
+      alignment="CENTER" prefWidth="480" prefHeight="400" stylesheets="@garden.css" styleClass="auth-root">
+    <padding><Insets top="20" right="24" bottom="20" left="24"/></padding>
+    <VBox spacing="12" alignment="CENTER" styleClass="auth-card" maxWidth="420">
+    <Label text="SECURE · LOCAL · ENCRYPTED" styleClass="auth-badge"/>
     <Label text="Garden Registry" styleClass="app-title"/>
     <Label text="Log in to open your garden data."/>
     <GridPane hgap="8" vgap="8" alignment="CENTER">
@@ -22,4 +24,5 @@
     </GridPane>
     <Button text="Log in" onAction="#onLogin" defaultButton="true"/>
     <Label fx:id="status" wrapText="true"/>
+    </VBox>
 </VBox>
