@@ -45,19 +45,21 @@ table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { bord
     <li>Dashboard: итоги, 2 диаграммы, «кому нужна вода»</li>
     <li>Отчёт за период: литры по неделям, топ участников и деревьев, CSV</li>
     <li>Вход по паролю, шифрование, резервная копия, установщик .exe</li>
+    <li><b>Friends</b> (из первой версии, Tree Community): чат, звонок и 5 игр на двоих по Wi-Fi</li>
   </ul></div>
-  <div style="flex:1.15"><img src="../screenshots/01-dashboard.png"></div></div>
+  <div style="flex:1.15"><img src="../screenshots/01-dashboard.png" style="max-height:300px"><img style="margin-top:10px" src="../screenshots/23-friends-two-windows.png"></div></div>
 </section>
 
 <section data-n="3">
   <h1>Архитектура: слои</h1>
   <div class="cols"><div class="layers">
-    <div><b>FXML + controller/</b> — 9 экранов, кнопки, сообщения</div>
+    <div><b>FXML + controller/</b> — 10 экранов, кнопки, сообщения</div>
     <div><b>service/</b> AuthService, GardenService — проверки ввода, шифрование</div>
     <div><b>security/</b> PasswordHasher (PBKDF2), FieldCipher (AES-GCM), Session</div>
     <div><b>db/</b> GardenDAO — весь SQL, <code>PreparedStatement</code> с <code>?</code></div>
     <div><b>model/</b> Member, Tree, Watering, UserAccount — простые классы</div>
     <div><b>SQLite</b> файл <code>~/.garden-registry/garden.db</code></div>
+    <div><b>community/</b> — Friends: комната по сети, звонок, 5 игр (без базы)</div>
   </div><div>
     <ul>
       <li>Пакет <code>kg.ecla.garden</code>, <code>module-info.java</code></li>
@@ -65,7 +67,7 @@ table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { bord
       <li>Ошибки SQLite → понятные фразы (<code>GardenDAO.error</code>)</li>
       <li>Сборка: Maven wrapper <code>mvnw</code></li>
     </ul>
-    <div class="stat"><div><b>78</b><span>тестов JUnit</span></div><div><b>~3000</b><span>строк Java</span></div><div><b>170+</b><span>коммитов</span></div></div>
+    <div class="stat"><div><b>120</b><span>тестов JUnit</span></div><div><b>~4800</b><span>строк Java</span></div><div><b>250+</b><span>коммитов</span></div></div>
   </div></div>
 </section>
 
@@ -133,13 +135,13 @@ table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { bord
   <h1>Установщик и проверка качества</h1>
   <div class="cols"><div>
   <ul>
-    <li><b>jpackage</b> + WiX 3.14: <code>Garden Registry-1.0.0.exe</code> (~68 МБ, Java внутри)</li>
-    <li>Без прав администратора, меню «Пуск» и ярлык на рабочем столе</li>
+    <li><b>jpackage</b> + WiX 3.14: <code>Garden Registry-1.1.0.exe</code> (~68 МБ, Java внутри)</li>
+    <li>Без прав администратора, меню «Пуск» и ярлыки; второй ярлык — второй аккаунт для Friends</li>
     <li>База — в домашней папке пользователя, переживает переустановку</li>
-    <li>GitHub Actions: тесты на Ubuntu, сборка .exe на Windows, Release v1.0.0</li>
+    <li>GitHub Actions: тесты на Ubuntu, сборка .exe на Windows, Release v1.0.0 и v1.1.0</li>
   </ul></div><div>
   <ul>
-    <li><b>78 тестов</b>: DAO на настоящем SQLite, сервисы, PBKDF2 (вектор RFC 7914), AES-GCM, блокировка (часы в тесте), backup/restore</li>
+    <li><b>120 тестов</b>: DAO на настоящем SQLite, сервисы, правила игр, комната по сети на localhost, PBKDF2 (вектор RFC 7914), AES-GCM, блокировка (часы в тесте), backup/restore</li>
     <li>Ручной чек-лист <code>docs/MANUAL_TEST.md</code></li>
     <li>Руководство пользователя PDF, 10 страниц</li>
   </ul></div></div>
@@ -165,6 +167,7 @@ table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { bord
     <li>Блокировка 5 минут вместо 30 секунд (угадал, а не прочитал Brief)</li>
     <li><code>$input</code> в PowerShell — системная переменная</li>
     <li>Придумал «производителя» для установщика</li>
+    <li>Потерял исходную идею (чат, игры) → вернул вкладкой Friends</li>
   </ul></div></div>
 </section>
 
@@ -178,10 +181,11 @@ table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { bord
     <li>Поиск и отчёт за месяц</li>
     <li>Зашифрованные столбцы в DB Browser</li>
     <li>Backup → удалить → Restore → данные вернулись</li>
+    <li>Friends: два окна, чат и партия в крестики-нолики</li>
     <li>Log out</li>
   </ol></div><div>
   <h2>Ссылки</h2>
-  <p style="font-size:19px">github.com/edomamutov6-lab/tree-community<br>Release v1.0.0 · README · AI_LOG.md · UserGuide.pdf</p>
+  <p style="font-size:19px">github.com/edomamutov6-lab/tree-community<br>Release v1.1.0 (запасной v1.0.0) · README · AI_LOG.md · UserGuide.pdf</p>
   <h2 style="margin-top:40px;font-size:34px">Спасибо! Вопросы?</h2>
   </div></div>
 </section>
