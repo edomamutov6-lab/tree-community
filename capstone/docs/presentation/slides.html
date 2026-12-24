@@ -1,192 +1,160 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Garden Registry</title>
-<style>
-@page { size: 1280px 720px; margin: 0; }
-* { box-sizing: border-box; }
-body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1f2a1f; }
-section { width: 1280px; height: 720px; padding: 52px 64px 40px; position: relative; page-break-after: always; overflow: hidden; background: #fbfdf9; }
-section::after { content: attr(data-n); position: absolute; right: 36px; bottom: 22px; font-size: 16px; color: #8a9a8a; }
-h1 { font-size: 40px; color: #1e6b22; margin: 0 0 22px; }
-h2 { font-size: 22px; color: #2d5d2f; margin: 14px 0 8px; }
-p, li { font-size: 21px; line-height: 1.4; }
-ul { margin: 6px 0; padding-left: 26px; } li { margin: 5px 0; }
-.cols { display: flex; gap: 36px; align-items: flex-start; }
-.cols > div { flex: 1; }
-img { border: 1px solid #c9d6c9; border-radius: 6px; max-width: 100%; display: block; }
-code { font-family: "DejaVu Sans Mono", monospace; font-size: 17px; background: #eef3ee; padding: 1px 5px; border-radius: 4px; }
-.title { background: linear-gradient(135deg, #1e6b22, #3f9a44); color: white; display: flex; flex-direction: column; justify-content: center; }
-.title h1 { color: white; font-size: 64px; margin-bottom: 12px; }
-.title p { font-size: 26px; color: #e9f5e9; margin: 6px 0; }
-.box { background: white; border: 1px solid #d3e3d3; border-radius: 10px; padding: 14px 18px; }
-.stat { display: flex; gap: 18px; margin-top: 10px; }
-.stat div { flex: 1; background: white; border: 1px solid #d3e3d3; border-radius: 10px; text-align: center; padding: 14px; }
-.stat b { display: block; font-size: 36px; color: #1e6b22; } .stat span { font-size: 16px; color: #555; }
-.layers div { background: white; border: 1px solid #b9d3b9; border-radius: 8px; padding: 9px 14px; margin: 7px 0; font-size: 19px; }
-.layers div b { color: #1e6b22; }
-.small { font-size: 17px; color: #555; }
-.ok { color: #1e6b22; font-weight: bold; } .bad { color: #b3261e; font-weight: bold; }
-table { border-collapse: collapse; font-size: 17px; width: 100%; } td, th { border: 1px solid #ccd9cc; padding: 6px 9px; text-align: left; } th { background: #eaf3ea; }
-</style></head><body>
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Garden Registry: презентация</title>
+<!-- Шаблон: WebSlides (MIT). Иконки: Lucide (ISC). Шрифты: Manrope, Unbounded, JetBrains Mono (OFL). -->
+<link rel="stylesheet" href="vendor/webslides.css"><link rel="stylesheet" href="theme.css"></head>
+<body><svg width="0" height="0" style="position:absolute">
+<symbol id="users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="trees" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0" /> <path d="M7 16v6" /> <path d="M13 19v3" /> <path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></symbol>
+<symbol id="droplets" viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05" /> <path d="M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></symbol>
+<symbol id="search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></symbol>
+<symbol id="chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></symbol>
+<symbol id="message-circle" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></symbol>
+<symbol id="gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></symbol>
+<symbol id="lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" /></symbol>
+<symbol id="key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
+<symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3" /> <path d="M3 5v14a9 3 0 0 0 18 0V5" /> <path d="M3 12a9 3 0 0 0 18 0" /></symbol>
+<symbol id="shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> <path d="m9 12 2 2 4-4" /></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /> <path d="M7 3v4a1 1 0 0 0 1 1h7" /></symbol>
+<symbol id="rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+<symbol id="package" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" /> <path d="M12 22V12" /> <polyline points="3.29 7 12 12 20.71 7" /> <path d="m7.5 4.27 9 5.15" /></symbol>
+<symbol id="flask-conical" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /> <path d="M6.453 15h11.094" /> <path d="M8.5 2h7" /></symbol>
+<symbol id="bot" viewBox="0 0 24 24"><path d="M12 8V4H8" /> <rect width="16" height="12" x="4" y="8" rx="2" /> <path d="M2 14h2" /> <path d="M20 14h2" /> <path d="M15 13v2" /> <path d="M9 13v2" /></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></symbol>
+<symbol id="file-search" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <circle cx="11.5" cy="14.5" r="2.5" /> <path d="M13.3 16.3 15 18" /></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+<symbol id="arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="wifi" viewBox="0 0 24 24"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></symbol>
+<symbol id="monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+<symbol id="log-in" viewBox="0 0 24 24"><path d="m10 17 5-5-5-5" /> <path d="M15 12H3" /> <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></symbol>
+<symbol id="triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /> <path d="M12 9v4" /> <path d="M12 17h.01" /></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></symbol>
+<symbol id="sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></symbol>
+<symbol id="file-check" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="m9 15 2 2 4-4" /></symbol>
+</svg>
+<main id="webslides">
 
-<section class="title" data-n="">
-  <h1>Garden Registry</h1>
-  <p>Учёт участников садового сообщества, деревьев и поливов</p>
-  <p style="margin-top:40px">Capstone Project · Java Programming Language · Fall 2026</p>
-  <p>Java 25 · JavaFX 25 (FXML) · SQLite + JDBC · Maven · jpackage</p>
-  <p style="margin-top:40px">Eldiyar Mamutov</p>
+<section class="slide bg-ink">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720">
+<circle cx="1010" cy="330" r="330" fill="#b8f34a"/>
+<g transform="translate(700 760) rotate(-14) scale(0.90)"><path d="M0 0C10 -120 -10 -260 0 -348" fill="none" stroke="#1d5a2c" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -52) rotate(-59) scale(0.82)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -32) rotate(59) scale(0.82)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -104) rotate(-56) scale(0.95)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -84) rotate(56) scale(0.95)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -156) rotate(-53) scale(0.93)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -136) rotate(53) scale(0.93)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -208) rotate(-50) scale(0.80)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -188) rotate(50) scale(0.80)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -260) rotate(-47) scale(0.68)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -240) rotate(47) scale(0.68)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -312) rotate(-44) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -292) rotate(44) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><path transform="translate(0 -336) scale(.8)" d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/></g><g transform="translate(1240 770) rotate(16) scale(1.05)"><path d="M0 0C10 -120 -10 -260 0 -406" fill="none" stroke="#1d5a2c" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -52) rotate(-59) scale(0.81)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -32) rotate(59) scale(0.81)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -104) rotate(-56) scale(0.91)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -84) rotate(56) scale(0.91)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -156) rotate(-53) scale(0.98)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -136) rotate(53) scale(0.98)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -208) rotate(-50) scale(0.87)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -188) rotate(50) scale(0.87)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -260) rotate(-47) scale(0.76)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -240) rotate(47) scale(0.76)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -312) rotate(-44) scale(0.66)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -292) rotate(44) scale(0.66)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -364) rotate(-41) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -344) rotate(41) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><path transform="translate(0 -394) scale(.8)" d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/></g><g transform="translate(1290 200) rotate(-64) scale(0.60)"><path d="M0 0C10 -120 -10 -260 0 -290" fill="none" stroke="#1d5a2c" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -52) rotate(-59) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -32) rotate(59) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -104) rotate(-56) scale(1.00)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -84) rotate(56) scale(1.00)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -156) rotate(-53) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -136) rotate(53) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -208) rotate(-50) scale(0.70)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -188) rotate(50) scale(0.70)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -260) rotate(-47) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -240) rotate(47) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><path transform="translate(0 -278) scale(.8)" d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/></g></svg>
+<div class="abs" style="left:60px;top:150px;width:600px">
+<h1 style="font-size:72px;line-height:1.04">Garden<br>Registry</h1>
+<p style="font-size:25px;line-height:1.4;margin-top:26px;width:480px">Сад, который ведут вместе: участники, деревья, поливы, чат и игры на двоих</p>
+</div>
+<div class="abs" style="left:60px;bottom:52px"><p style="font-weight:700;font-size:24px">Eldiyar Mamutov</p><p class="mute">Capstone Project · Java Programming · Fall 2026</p></div>
+<div class="abs win" style="left:690px;top:138px;width:540px"><img class="shot" src="shots/dashboard.png" alt="Вкладка Dashboard"></div>
 </section>
 
-<section data-n="2">
-  <h1>Что делает программа</h1>
-  <div class="cols"><div>
-  <ul>
-    <li><b>Участники</b> → сажают <b>деревья</b> → записывают <b>поливы</b></li>
-    <li>Полный CRUD для всех трёх таблиц, удаление с подтверждением</li>
-    <li>Поиск деревьев, фильтр участников, история поливов</li>
-    <li>Dashboard: итоги, 2 диаграммы, «кому нужна вода»</li>
-    <li>Отчёт за период: литры по неделям, топ участников и деревьев, CSV</li>
-    <li>Вход по паролю, шифрование, резервная копия, установщик .exe</li>
-    <li><b>Friends</b> (из первой версии, Tree Community): чат, звонок и 5 игр на двоих по Wi-Fi</li>
-  </ul></div>
-  <div style="flex:1.15"><img src="../screenshots/01-dashboard.png" style="max-height:300px"><img style="margin-top:10px" src="../screenshots/23-friends-two-windows.png"></div></div>
+<section class="slide bg-paper">
+<h2>Всё о саде в одном окне</h2>
+<div class="abs win" style="left:60px;top:126px;width:708px"><img class="shot" src="shots/reports.png" alt="Вкладка Reports"></div>
+<div class="abs" style="left:792px;top:126px;width:428px;height:535px;display:grid;grid-template-rows:repeat(3,1fr);gap:16px"><div class="card "><svg class="i" style="width:32px;height:32px"><use href="#trees"/></svg><h3 style="margin-top:12px">Учёт</h3><p class="sm mute">Участники сажают деревья и записывают поливы. Добавить, изменить, удалить, найти.</p></div><div class="card "><svg class="i" style="width:32px;height:32px"><use href="#chart-column"/></svg><h3 style="margin-top:12px">Отчёты</h3><p class="sm mute">Литры по неделям, самые активные участники, выгрузка в CSV.</p></div><div class="card night"><svg class="i" style="width:32px;height:32px"><use href="#lock-keyhole"/></svg><h3 style="margin-top:12px">Защита</h3><p class="sm mute">Вход по паролю, шифрование личных данных, резервная копия.</p></div></div>
+<span class="num">2 / 10</span>
 </section>
 
-<section data-n="3">
-  <h1>Архитектура: слои</h1>
-  <div class="cols"><div class="layers">
-    <div><b>FXML + controller/</b> — 10 экранов, кнопки, сообщения</div>
-    <div><b>service/</b> AuthService, GardenService — проверки ввода, шифрование</div>
-    <div><b>security/</b> PasswordHasher (PBKDF2), FieldCipher (AES-GCM), Session</div>
-    <div><b>db/</b> GardenDAO — весь SQL, <code>PreparedStatement</code> с <code>?</code></div>
-    <div><b>model/</b> Member, Tree, Watering, UserAccount — простые классы</div>
-    <div><b>SQLite</b> файл <code>~/.garden-registry/garden.db</code></div>
-    <div><b>community/</b> — Friends: комната по сети, звонок, 5 игр (без базы)</div>
-  </div><div>
-    <ul>
-      <li>Пакет <code>kg.ecla.garden</code>, <code>module-info.java</code></li>
-      <li>SQL только в DAO, try-with-resources для каждого соединения</li>
-      <li>Ошибки SQLite → понятные фразы (<code>GardenDAO.error</code>)</li>
-      <li>Сборка: Maven wrapper <code>mvnw</code></li>
-    </ul>
-    <div class="stat"><div><b>120</b><span>тестов JUnit</span></div><div><b>~4800</b><span>строк Java</span></div><div><b>250+</b><span>коммитов</span></div></div>
-  </div></div>
+<section class="slide bg-ink">
+<h2>Friends: вдвоём по одной Wi-Fi сети</h2>
+<p class="mute" style="margin-top:8px;font-size:21px">С этой идеи начинался проект, в версии 1.1.0 она вернулась</p>
+<div class="abs win" style="left:60px;top:158px;width:470px"><img class="shot" src="shots/friends_a.png" alt="Окно edo"></div>
+<div class="abs win" style="left:556px;top:158px;width:470px"><img class="shot" src="shots/friends_b.png" alt="Окно aigerim"></div>
+<div class="abs" style="left:1052px;top:158px;width:168px;height:355px;display:flex;flex-direction:column;justify-content:space-between">
+<div><p class="big" style="color:var(--lime)">1</p><p class="sm" style="line-height:1.3;margin-top:8px">открывает комнату, получает код</p></div>
+<div><p class="big" style="color:var(--lime)">2</p><p class="sm" style="line-height:1.3;margin-top:8px">вводит IP и 4 цифры кода</p></div>
+<div><p class="big" style="color:var(--lime)">3</p><p class="sm" style="line-height:1.3;margin-top:8px">ходы сразу видны обоим</p></div></div>
+<div class="abs row" style="left:60px;right:60px;top:544px;height:124px">
+<div class="card"><svg class="i" style=""><use href="#message-circle"/></svg><p class="sm" style="margin-top:10px"><b>Чат</b> по TCP, до 500 символов</p></div>
+<div class="card"><svg class="i" style=""><use href="#phone"/></svg><p class="sm" style="margin-top:10px"><b>Звонок</b>: голос по UDP</p></div>
+<div class="card lime" style="flex:1.75"><svg class="i" style=""><use href="#gamepad-2"/></svg><p class="sm" style="margin-top:10px"><b>5 игр:</b> Tic-tac-toe, Connect Four, Memory, Dots and Boxes, Rock Paper Scissors</p></div></div>
+<span class="num">3 / 10</span>
 </section>
 
-<section data-n="4">
-  <h1>База данных: 4 таблицы</h1>
-  <div class="cols"><div>
-  <table>
-    <tr><th>Таблица</th><th>Столбцы</th></tr>
-    <tr><td><b>members</b></td><td>id, name, <span class="ok">email 🔒</span>, joined_on</td></tr>
-    <tr><td><b>trees</b></td><td>id, species, <span class="ok">location 🔒</span>, planted_on, member_id → members</td></tr>
-    <tr><td><b>waterings</b></td><td>id, tree_id → trees (CASCADE), member_id → members, watered_on, liters</td></tr>
-    <tr><td><b>users</b></td><td>username, password_hash, salt, key_salt, iterations, failed_logins, locked_until</td></tr>
-  </table>
-  <p class="small">🔒 — зашифровано AES-GCM. Даты — TEXT yyyy-mm-dd, <code>PRAGMA foreign_keys</code> включён.</p>
-  </div><div>
-  <div class="box"><code style="font-size:15px;background:none">// GardenDAO.getWaterings<br>SELECT w.id, w.tree_id, t.species, w.member_id,<br>&nbsp; m.name, w.watered_on, w.liters<br>FROM waterings w<br>JOIN trees t ON t.id = w.tree_id<br>JOIN members m ON m.id = w.member_id<br>WHERE ? = 0 OR w.tree_id = ?<br>ORDER BY w.watered_on DESC, w.id DESC</code></div>
-  <p>JOIN — во вкладках Trees, Waterings, Search и в отчётах. Каждое значение — через <code>?</code>, поэтому SQL-инъекция невозможна.</p>
-  </div></div>
+<section class="slide bg-paper">
+<h2>Каждый слой делает только своё дело</h2>
+<div class="abs row" style="left:60px;right:60px;top:128px;height:256px;gap:10px"><div class="card " style="padding:22px 20px"><svg class="i" style="width:32px;height:32px"><use href="#monitor"/></svg><h3 style="margin-top:14px">Экран</h3><p style="font-size:16px;margin:4px 0 10px"><code>controller/ + FXML</code></p><p class="sm mute" style="line-height:1.38">Кнопки, таблицы, понятные сообщения</p></div><div style="flex:0 0 30px;align-self:center"><svg class="i" style="width:30px;height:30px;color:var(--leaf)"><use href="#arrow-right"/></svg></div><div class="card " style="padding:22px 20px"><svg class="i" style="width:32px;height:32px"><use href="#shield-check"/></svg><h3 style="margin-top:14px">Сервис</h3><p style="font-size:16px;margin:4px 0 10px"><code>service/</code></p><p class="sm mute" style="line-height:1.38">Проверка ввода, шифрование, правила</p></div><div style="flex:0 0 30px;align-self:center"><svg class="i" style="width:30px;height:30px;color:var(--leaf)"><use href="#arrow-right"/></svg></div><div class="card " style="padding:22px 20px"><svg class="i" style="width:32px;height:32px"><use href="#layers"/></svg><h3 style="margin-top:14px">DAO</h3><p style="font-size:16px;margin:4px 0 10px"><code>db/GardenDAO</code></p><p class="sm mute" style="line-height:1.38">Весь SQL в одном классе, только с <code>?</code></p></div><div style="flex:0 0 30px;align-self:center"><svg class="i" style="width:30px;height:30px;color:var(--leaf)"><use href="#arrow-right"/></svg></div><div class="card lime" style="padding:22px 20px"><svg class="i" style="width:32px;height:32px"><use href="#database"/></svg><h3 style="margin-top:14px">SQLite</h3><p style="font-size:16px;margin:4px 0 10px"><code>garden.db</code></p><p class="sm " style="line-height:1.38">Один файл в папке пользователя, без сервера</p></div></div>
+<div class="abs row" style="left:60px;right:60px;top:404px;height:104px">
+<div class="card" style="display:flex;gap:16px;align-items:center"><svg class="i" style="width:32px;height:32px"><use href="#key-round"/></svg><p class="sm"><code>security/</code> хеш пароля, AES-шифр и сессия с ключом. Её используют сервисы.</p></div>
+<div class="card" style="display:flex;gap:16px;align-items:center"><svg class="i" style="width:32px;height:32px"><use href="#wifi"/></svg><p class="sm"><code>community/</code> сеть, звонок и правила игр. К базе не обращается.</p></div></div>
+<div class="abs row" style="left:60px;right:60px;top:560px">
+<div><p class="big">10</p><p class="mute" style="margin-top:12px">экранов FXML</p></div>
+<div><p class="big">~4 800</p><p class="mute" style="margin-top:12px">строк Java</p></div>
+<div><p class="big">120</p><p class="mute" style="margin-top:12px">тестов JUnit</p></div>
+<div><p class="big">260+</p><p class="mute" style="margin-top:12px">коммитов</p></div></div>
+<span class="num">4 / 10</span>
 </section>
 
-<section data-n="5">
-  <h1>Вход и пароль</h1>
-  <div class="cols"><div>
-  <ul>
-    <li>Первый запуск — <b>Create account</b>, пароль ≥ 8 символов</li>
-    <li>Хранится только <b>хеш PBKDF2-HMAC-SHA256</b>: соль 16 байт, 600 000 итераций</li>
-    <li>Сравнение <code>MessageDigest.isEqual</code>, пароль — <code>char[]</code>, затирается</li>
-    <li>Одно сообщение «Invalid username or password»</li>
-    <li><b>5 ошибок → блок 30 секунд</b>, счётчик в базе (перезапуск не помогает)</li>
-    <li><b>Log out</b> очищает все вкладки и стирает ключ</li>
-  </ul>
-  <p class="small">Почему хеш, а не шифрование: пароль не нужно знать, только проверить. Хеш нельзя «расшифровать».</p>
-  </div><div style="flex:0.8">
-    <img src="../screenshots/08-create-account.png" style="width:330px;margin-bottom:14px"><img src="../screenshots/09-login-locked.png" style="width:330px">
-  </div></div>
+<section class="slide bg-paper">
+<h2>Три таблицы сада и одна для аккаунта</h2>
+<svg class="abs" width="1280" height="720" style="left:0;top:0;fill:none" stroke="#2f7d3b" stroke-width="3"><path d="M300 236H346"/><path d="M586 236H632"/><path d="M180 296V356Q180 372 196 372H730Q746 372 746 356V330"/><g style="fill:#2f7d3b;stroke:none"><circle cx="300" cy="236" r="6"/><circle cx="586" cy="236" r="6"/><circle cx="180" cy="297" r="6"/></g></svg>
+<div class="card abs " style="left:60px;top:128px;width:240px;padding:16px 20px"><h3 style="margin-bottom:6px"><code style="font-weight:700;font-size:20px">members</code></h3><ul><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>id</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>name</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>email</code><span style="display:flex;gap:6px;align-items:center;background:var(--lime);border-radius:8px;padding:1px 8px;font:700 14px Manrope"><svg class="i" style="width:15px;height:15px"><use href="#lock-keyhole"/></svg>AES</span></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>joined_on</code></li></ul></div><div class="card abs " style="left:346px;top:128px;width:240px;padding:16px 20px"><h3 style="margin-bottom:6px"><code style="font-weight:700;font-size:20px">trees</code></h3><ul><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>id, species</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>location</code><span style="display:flex;gap:6px;align-items:center;background:var(--lime);border-radius:8px;padding:1px 8px;font:700 14px Manrope"><svg class="i" style="width:15px;height:15px"><use href="#lock-keyhole"/></svg>AES</span></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>planted_on</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>member_id</code><span class="mute" style="font:600 15px Manrope">→ members</span></li></ul></div><div class="card abs " style="left:632px;top:128px;width:240px;padding:16px 20px"><h3 style="margin-bottom:6px"><code style="font-weight:700;font-size:20px">waterings</code></h3><ul><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>id</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>tree_id</code><span class="mute" style="font:600 15px Manrope">→ trees</span></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>member_id</code><span class="mute" style="font:600 15px Manrope">→ members</span></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>watered_on</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>liters</code></li></ul></div><div class="card abs " style="left:896px;top:128px;width:324px;padding:16px 20px"><h3 style="margin-bottom:6px"><code style="font-weight:700;font-size:20px">users</code></h3><ul><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>username</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>password_hash</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>salt, key_salt</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>iterations</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>failed_logins</code></li><li style="display:flex;justify-content:space-between;align-items:center;height:29px;font-size:17px;list-style:none"><code>locked_until</code></li></ul></div>
+<div class="card night abs" style="left:60px;top:410px;width:812px;height:252px;padding:18px 28px"><pre style="margin:0;font:500 18px/1.7 'JetBrains Mono';background:none;color:#eef6ea;white-space:pre">SELECT w.id, w.tree_id, t.species, w.member_id,
+       m.name, w.watered_on, w.liters
+FROM waterings w
+<span style="color:var(--lime)">JOIN trees t ON t.id = w.tree_id
+JOIN members m ON m.id = w.member_id</span>
+WHERE <mark>?</mark> = 0 OR w.tree_id = <mark>?</mark>
+ORDER BY w.watered_on DESC, w.id DESC</pre></div>
+<div class="card lime abs" style="left:896px;top:448px;width:324px;height:214px"><h3>Почему везде <code>?</code></h3><p class="sm" style="margin-top:8px">Значение идёт отдельно от текста запроса. Кавычка или <code>DROP TABLE</code> в поле остаётся просто текстом.</p></div>
+<span class="num">5 / 10</span>
 </section>
 
-<section data-n="6">
-  <h1>Шифрование AES-GCM</h1>
-  <div class="cols"><div>
-  <ul>
-    <li><b>members.email</b> и <b>trees.location</b> — AES-256-GCM</li>
-    <li>Ключ = PBKDF2(пароль, <code>key_salt</code>) — создаётся при входе, <b>только в памяти</b></li>
-    <li>Новый случайный IV 12 байт на каждое значение, тег 128 бит</li>
-    <li>Формат: <code>v1:</code> + Base64(IV | шифротекст | тег); имя столбца — associated data</li>
-    <li>Без пароля данные не прочитать — даже из резервной копии</li>
-  </ul></div>
-  <div style="flex:1.1"><img src="../screenshots/22-encrypted-columns.png"><p class="small">Так файл выглядит в sqlite3 / DB Browser.</p></div></div>
+<section class="slide bg-paper">
+<h2>Пароль не хранится нигде, даже в базе</h2>
+<div class="abs row" style="left:60px;top:128px;width:740px;gap:10px;height:130px"><div class="card " style="padding:18px 20px"><h3>Пароль + соль</h3><p class="sm mute" style="line-height:1.35;margin-top:4px">16 случайных байт</p></div><div style="flex:0 0 30px;align-self:center"><svg class="i" style="width:30px;height:30px;color:var(--leaf)"><use href="#arrow-right"/></svg></div><div class="card lime" style="padding:18px 20px"><h3>PBKDF2</h3><p class="sm " style="line-height:1.35;margin-top:4px">600 000 повторов SHA-256</p></div><div style="flex:0 0 30px;align-self:center"><svg class="i" style="width:30px;height:30px;color:var(--leaf)"><use href="#arrow-right"/></svg></div><div class="card " style="padding:18px 20px"><h3>Хеш в базе</h3><p class="sm mute" style="line-height:1.35;margin-top:4px">сравниваем только его</p></div></div>
+<div class="abs" style="left:60px;top:288px;width:740px">
+<ul style="list-style:none;display:grid;gap:24px">
+<li style="display:flex;gap:16px"><svg class="i" style="color:var(--leaf);margin-top:2px"><use href="#shield-check"/></svg><span><b>Хеш, а не шифр.</b> Программе нужно только проверить пароль. Из хеша его не вернуть.</span></li>
+<li style="display:flex;gap:16px"><svg class="i" style="color:var(--leaf);margin-top:2px"><use href="#eye"/></svg><span><b>Одно сообщение на любую ошибку:</b> не подсказываем, что неверно, имя или пароль.</span></li>
+<li style="display:flex;gap:16px"><svg class="i" style="color:var(--leaf);margin-top:2px"><use href="#database"/></svg><span><b>Счётчик ошибок лежит в базе,</b> перезапуск программы не снимает блокировку.</span></li>
+<li style="display:flex;gap:16px"><svg class="i" style="color:var(--leaf);margin-top:2px"><use href="#log-in"/></svg><span><b>Log out</b> очищает все вкладки и стирает ключ из памяти.</span></li></ul></div>
+<p class="abs mute sm" style="left:60px;bottom:52px"><code>AuthService.login</code> → <code>PasswordHasher.matches</code> → <code>MessageDigest.isEqual</code></p>
+<div class="card night abs" style="left:836px;top:128px;width:384px;height:540px;padding:28px;display:flex;flex-direction:column">
+<p style="font:600 54px/1 Unbounded;color:var(--lime);letter-spacing:-.04em">5 → 30&thinsp;с</p><p style="margin-top:14px">Пять неверных паролей, и вход закрыт на 30 секунд</p>
+<img class="shot" style="margin-top:auto" src="shots/locked.png" alt="Вход заблокирован"></div>
+<span class="num">6 / 10</span>
 </section>
 
-<section data-n="7">
-  <h1>Резервная копия и восстановление</h1>
-  <div class="cols"><div>
-  <ul>
-    <li><b>Database → Back up...</b> — FileChooser, <code>VACUUM INTO ?</code> в выбранный файл</li>
-    <li>Шифрованные столбцы в копии остаются зашифрованными</li>
-    <li><b>Restore from backup...</b> — проверка файла (заголовок SQLite, integrity_check, таблицы, аккаунт), подтверждение</li>
-    <li>Текущая база сохраняется как <code>garden.db.before-restore</code></li>
-    <li>После восстановления — снова вход</li>
-  </ul></div>
-  <div style="flex:1.1"><img src="../screenshots/11-restore-confirm.png"></div></div>
+<section class="slide bg-ink">
+<h2>Без пароля email и места не прочитать</h2>
+<div class="abs row" style="left:60px;right:60px;top:128px;height:232px;gap:18px">
+<div class="card" style="flex:1;background:#f4f7ef;color:var(--ink)"><h3>В программе после входа</h3><table style="width:100%;margin:12px 0 0;border:0;border-collapse:collapse"><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Edo</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>edo@example.com</code></td></tr><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Aigerim</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>aigerim@example.com</code></td></tr><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Timur</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>timur@example.com</code></td></tr></table></div>
+<div style="flex:0 0 40px;align-self:center"><svg class="i" style="width:40px;height:40px;color:var(--lime)"><use href="#lock-keyhole"/></svg></div>
+<div class="card" style="flex:1.15;border:2px solid var(--lime)"><h3>В файле <code>garden.db</code></h3><table style="width:100%;margin:12px 0 0;border:0;border-collapse:collapse"><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Edo</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>v1:/CqiE/ffGfkbSuEfBgLcx1Ab+liGk+g391Y…</code></td></tr><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Aigerim</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>v1:/DyySo979yAnSwo3kj5ZmgkZW06yB3GxfR0…</code></td></tr><tr style="background:none"><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left;width:110px">Timur</td><td style="padding:9px 0;font-size:19px;border:0;background:none;text-align:left"><code>v1:bMlWOVjHt2BJ1Hr+0hyHdC9BF/ghTSnlSxV…</code></td></tr></table></div></div>
+<div class="abs row" style="left:60px;right:60px;top:384px;height:180px">
+<div class="card"><h3 style="color:var(--lime)">Что шифруем</h3><p style="margin-top:8px"><code>members.email</code><br><code>trees.location</code><br>AES-256-GCM</p></div>
+<div class="card"><h3 style="color:var(--lime)">Откуда ключ</h3><p style="margin-top:8px">Из пароля и второй соли <code>key_salt</code>. Живёт только в памяти, до Log out.</p></div>
+<div class="card"><h3 style="color:var(--lime)">Почему GCM</h3><p style="margin-top:8px">Прячет текст и замечает подмену: чужое или изменённое значение не откроется.</p></div></div>
+<div class="abs" style="left:60px;right:60px;top:596px;display:flex;gap:10px;align-items:center"><span class="mute" style="font:600 18px Manrope;margin-right:8px;white-space:nowrap">Одно значение:</span><code style="background:#12301f;color:#eef6ea;border-radius:10px;padding:8px 14px;font-size:17px;white-space:nowrap">v1:</code><code style="background:#b8f34a;color:#0b1f17;border-radius:10px;padding:8px 14px;font-size:17px;white-space:nowrap">IV 12 байт</code><code style="background:#2f7d3b;color:#fff;border-radius:10px;padding:8px 14px;font-size:17px;white-space:nowrap">шифротекст</code><code style="background:#b8f34a;color:#0b1f17;border-radius:10px;padding:8px 14px;font-size:17px;white-space:nowrap">тег 16 байт</code><span class="mute" style="font:600 18px Manrope;margin-left:8px">IV каждый раз новый, поэтому одинаковые email выглядят по-разному</span></div>
+<span class="num">7 / 10</span>
 </section>
 
-<section data-n="8">
-  <h1>Установщик и проверка качества</h1>
-  <div class="cols"><div>
-  <ul>
-    <li><b>jpackage</b> + WiX 3.14: <code>Garden Registry-1.1.0.exe</code> (~68 МБ, Java внутри)</li>
-    <li>Без прав администратора, меню «Пуск» и ярлыки; второй ярлык — второй аккаунт для Friends</li>
-    <li>База — в домашней папке пользователя, переживает переустановку</li>
-    <li>GitHub Actions: тесты на Ubuntu, сборка .exe на Windows, Release v1.0.0 и v1.1.0</li>
-  </ul></div><div>
-  <ul>
-    <li><b>120 тестов</b>: DAO на настоящем SQLite, сервисы, правила игр, комната по сети на localhost, PBKDF2 (вектор RFC 7914), AES-GCM, блокировка (часы в тесте), backup/restore</li>
-    <li>Ручной чек-лист <code>docs/MANUAL_TEST.md</code></li>
-    <li>Руководство пользователя PDF, 10 страниц</li>
-  </ul></div></div>
+<section class="slide bg-paper">
+<h2>Резервная копия, установщик и тесты</h2>
+<div class="card abs" style="left:60px;top:128px;width:560px;height:540px;padding:30px 32px"><div style="display:flex;gap:14px;align-items:center;margin-bottom:22px"><svg class="i" style="width:32px;height:32px;color:var(--leaf)"><use href="#save"/></svg><h3 style="font-size:25px">Backup и Restore</h3></div>
+<ul style="display:grid;gap:28px"><li style="display:flex;gap:18px;list-style:none"><span style="font:600 26px/1.2 Unbounded;color:var(--leaf);width:34px;flex:none">1</span><span><b>Back up</b><br><span class="mute"><code>VACUUM INTO ?</code> пишет полную копию в выбранный файл. Шифр остаётся шифром.</span></span></li><li style="display:flex;gap:18px;list-style:none"><span style="font:600 26px/1.2 Unbounded;color:var(--leaf);width:34px;flex:none">2</span><span><b>Проверка файла</b><br><span class="mute">Это SQLite? Целый? Есть таблицы и аккаунт?</span></span></li><li style="display:flex;gap:18px;list-style:none"><span style="font:600 26px/1.2 Unbounded;color:var(--leaf);width:34px;flex:none">3</span><span><b>Страховка</b><br><span class="mute">Текущая база сохраняется как <code>garden.db.before-restore</code></span></span></li><li style="display:flex;gap:18px;list-style:none"><span style="font:600 26px/1.2 Unbounded;color:var(--leaf);width:34px;flex:none">4</span><span><b>Снова вход</b><br><span class="mute">С паролем, который был в момент копии</span></span></li></ul></div>
+<div class="card night abs" style="left:644px;top:128px;width:576px;height:258px;padding:30px 32px"><div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><svg class="i" style="width:32px;height:32px;color:var(--lime)"><use href="#package"/></svg><h3 style="font-size:25px">Установщик .exe</h3></div>
+<p>jpackage и WiX: Java уже внутри, около 68 МБ, права администратора не нужны. Второй ярлык открывает второй аккаунт для Friends.</p><p class="mute" style="margin-top:12px">Собирает GitHub Actions на Windows</p></div>
+<div class="card lime abs" style="left:644px;top:410px;width:576px;height:258px;padding:30px 32px"><div style="display:flex;gap:14px;align-items:center;margin-bottom:14px"><svg class="i" style="width:32px;height:32px"><use href="#flask-conical"/></svg><h3 style="font-size:25px">120 тестов JUnit</h3></div>
+<p>База на настоящем SQLite, вход и блокировка, шифрование, копия и восстановление, правила игр, комната по сети.</p><p style="margin-top:12px">Запускаются на GitHub при каждом изменении</p></div>
+<span class="num">8 / 10</span>
 </section>
 
-<section data-n="9">
-  <h1>Использование ИИ</h1><p class="small" style="margin-top:-14px">Claude Code (Claude Opus 5.5) · все сессии в AI_LOG.md</p>
-  <div class="cols"><div>
-  <h2 class="ok">Что сработало</h2>
-  <ul>
-    <li>Быстро: схема, DAO, экраны, тесты, установщик, документация</li>
-    <li>Много маленьких коммитов и тестов на каждый шаг</li>
-  </ul>
-  <h2>Как проверял</h2>
-  <ul>
-    <li>Тесты, ручной запуск, файл базы в DB Browser, CI</li>
-    <li>Сверка каждого пункта с Brief; журнал <code>AI_LOG.md</code></li>
-  </ul></div><div>
-  <h2 class="bad">Где ИИ ошибся</h2>
-  <ul>
-    <li><code>UNIQUE</code> и CHECK длины на шифротексте — бесполезны → проверка в Java</li>
-    <li>Примерные данные попадали в базу открытым текстом → шифрование после входа</li>
-    <li>Блокировка 5 минут вместо 30 секунд (угадал, а не прочитал Brief)</li>
-    <li><code>$input</code> в PowerShell — системная переменная</li>
-    <li>Придумал «производителя» для установщика</li>
-    <li>Потерял исходную идею (чат, игры) → вернул вкладкой Friends</li>
-  </ul></div></div>
+<section class="slide bg-paper">
+<h2>ИИ ускорил работу, но ошибался уверенно</h2>
+<div class="card abs" style="left:60px;top:122px;width:812px;height:546px;padding:28px 30px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:18px;color:#c43d1f"><svg class="i" style="width:30px;height:30px"><use href="#triangle-alert"/></svg><h3 style="font-size:24px">Где ИИ ошибся</h3></div>
+<table style="width:100%;border:0;margin:0;border-collapse:collapse;table-layout:fixed"><tr style="background:none"><td style="padding:0 18px 10px 0;border:0;font:600 17px Manrope;color:var(--mute);text-align:left;width:36%;background:none">ИИ сделал</td><td style="padding:0 18px 10px 0;border:0;font:600 17px Manrope;color:var(--mute);text-align:left;width:27%;background:none">Как заметил</td><td style="padding:0 18px 10px 0;border:0;font:600 17px Manrope;color:var(--mute);text-align:left;width:37%;background:none">Как исправлено</td></tr><tr style="background:none"><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:700 18px/1.36 Manrope;text-align:left;background:none">Оставил <code>UNIQUE</code> на зашифрованном email: шифр всегда разный, повтор не поймать</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Упали тесты на занятый email</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Проверка в Java до шифрования</td></tr><tr style="background:none"><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:700 18px/1.36 Manrope;text-align:left;background:none">Примерные данные попали в базу открытым текстом</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Открыл файл базы</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">После входа всё без <code>v1:</code> шифруется, есть тест</td></tr><tr style="background:none"><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:700 18px/1.36 Manrope;text-align:left;background:none">Угадал блокировку: 5 минут</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Прочитал Brief: там 30 секунд</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">30 секунд и тест с подвижными часами</td></tr><tr style="background:none"><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:700 18px/1.36 Manrope;text-align:left;background:none">Сделал новое приложение и потерял исходную идею: чат, звонок, игры</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Заметил сам 24 декабря</td><td style="padding:13px 18px 13px 0;border:0;border-top:1px solid var(--line);vertical-align:top;font:500 18px/1.36 Manrope;text-align:left;background:none">Вернулись вкладкой Friends</td></tr></table></div>
+<div class="card lime abs" style="left:896px;top:122px;width:324px;height:206px"><h3>Что получилось</h3><p class="sm" style="margin-top:8px">Claude Code написал большую часть кода: схему, DAO, экраны, тесты и установщик за несколько дней.</p></div>
+<div class="card night abs" style="left:896px;top:348px;width:324px;height:320px"><h3>Как я проверял</h3><ul style="list-style:none;margin-top:12px;display:grid;gap:11px"><li class="sm" style="display:flex;gap:12px;line-height:1.35"><svg class="i" style="color:var(--lime);width:22px;height:22px;margin-top:1px"><use href="#check"/></svg><span>Тесты и ручной чек&#8209;лист</span></li><li class="sm" style="display:flex;gap:12px;line-height:1.35"><svg class="i" style="color:var(--lime);width:22px;height:22px;margin-top:1px"><use href="#check"/></svg><span>Файл базы в DB Browser</span></li><li class="sm" style="display:flex;gap:12px;line-height:1.35"><svg class="i" style="color:var(--lime);width:22px;height:22px;margin-top:1px"><use href="#check"/></svg><span>Каждый пункт с Brief</span></li><li class="sm" style="display:flex;gap:12px;line-height:1.35"><svg class="i" style="color:var(--lime);width:22px;height:22px;margin-top:1px"><use href="#check"/></svg><span>Всё записано в <code>AI_LOG.md</code>, там 10 случаев ошибок</span></li></ul></div>
+<span class="num">9 / 10</span>
 </section>
 
-<section data-n="10">
-  <h1>Демонстрация и итог</h1>
-  <div class="cols"><div>
-  <h2>Покажу в установленной программе</h2>
-  <ol style="font-size:20px">
-    <li>Вход: неверный пароль → верный</li>
-    <li>Добавить участника, дерево, полив; ошибка ввода</li>
-    <li>Поиск и отчёт за месяц</li>
-    <li>Зашифрованные столбцы в DB Browser</li>
-    <li>Backup → удалить → Restore → данные вернулись</li>
-    <li>Friends: два окна, чат и партия в крестики-нолики</li>
-    <li>Log out</li>
-  </ol></div><div>
-  <h2>Ссылки</h2>
-  <p style="font-size:19px">github.com/edomamutov6-lab/tree-community<br>Release v1.1.0 (запасной v1.0.0) · README · AI_LOG.md · UserGuide.pdf</p>
-  <h2 style="margin-top:40px;font-size:34px">Спасибо! Вопросы?</h2>
-  </div></div>
+<section class="slide bg-ink">
+<svg class="abs" style="left:0;top:0" width="1280" height="720" viewBox="0 0 1280 720"><circle cx="1090" cy="250" r="300" fill="#b8f34a"/><g transform="translate(1270 770) rotate(12) scale(1.00)"><path d="M0 0C10 -120 -10 -260 0 -348" fill="none" stroke="#1d5a2c" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -52) rotate(-59) scale(0.82)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -32) rotate(59) scale(0.82)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -104) rotate(-56) scale(0.95)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -84) rotate(56) scale(0.95)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -156) rotate(-53) scale(0.93)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -136) rotate(53) scale(0.93)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -208) rotate(-50) scale(0.80)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -188) rotate(50) scale(0.80)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -260) rotate(-47) scale(0.68)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -240) rotate(47) scale(0.68)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -312) rotate(-44) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -292) rotate(44) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><path transform="translate(0 -336) scale(.8)" d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/></g><g transform="translate(700 790) rotate(-10) scale(0.60)"><path d="M0 0C10 -120 -10 -260 0 -290" fill="none" stroke="#1d5a2c" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 -52) rotate(-59) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -32) rotate(59) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -104) rotate(-56) scale(1.00)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -84) rotate(56) scale(1.00)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -156) rotate(-53) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -136) rotate(53) scale(0.85)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -208) rotate(-50) scale(0.70)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -188) rotate(50) scale(0.70)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -260) rotate(-47) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><g transform="translate(0 -240) rotate(47) scale(0.55)"><path d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#1d5a2c"/><path d="M0 -6V-100" stroke="#0b1f17" stroke-width="3" stroke-linecap="round" opacity=".45"/></g><path transform="translate(0 -278) scale(.8)" d="M0 0C38 -26 44 -84 0 -128C-44 -84 -38 -26 0 0Z" fill="#2f7d3b"/></g></svg>
+<h2 style="font-size:46px">Теперь вживую</h2>
+<ul class="abs" style="left:60px;top:150px;width:600px;display:grid;gap:19px"><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">1</span>Вход: неверный пароль, потом верный</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">2</span>Новый участник, дерево и полив</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">3</span>Поиск и отчёт за месяц</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">4</span>Файл базы: вместо email только шифр</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">5</span>Backup, удаление, Restore</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">6</span>Friends: чат и игра в двух окнах</li><li style="display:flex;gap:18px;align-items:center;list-style:none;font-size:22px;font-weight:600"><span style="font:600 22px Unbounded;color:var(--lime);width:30px;flex:none">7</span>Log out</li></ul>
+<div class="abs win" style="left:712px;top:118px;width:508px"><img class="shot" src="shots/game_Con.png" alt="Connect Four во вкладке Friends"></div>
+<div class="abs" style="left:60px;bottom:48px"><p style="font:600 30px Unbounded">Спасибо! Вопросы?</p><p class="mute" style="margin-top:10px">github.com/edomamutov6-lab/tree-community</p></div>
 </section>
-</body></html>
+
+</main></body></html>
