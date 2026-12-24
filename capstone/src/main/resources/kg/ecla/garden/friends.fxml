@@ -14,8 +14,7 @@
 <!-- Form 7: talk to a friend on the same Wi-Fi: a room with a 4-digit code, chat, a voice call and five games. -->
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="kg.ecla.garden.controller.FriendsController" spacing="8">
-    <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
-    <Label text="Friends on the same Wi-Fi" styleClass="section-title"/>
+    <padding><Insets top="8" right="12" bottom="8" left="12"/></padding>
     <HBox spacing="8" alignment="CENTER_LEFT">
         <Label text="Port"/>
         <TextField fx:id="portField" text="5555" prefColumnCount="5"/>
