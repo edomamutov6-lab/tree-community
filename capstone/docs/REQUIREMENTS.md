@@ -6,7 +6,7 @@
 ## Приложение
 | Требование | Состояние | Где |
 |-----------|-----------|-----|
-| Java 25, JavaFX | готово | `pom.xml`: `maven.compiler.release` 25, JavaFX 25; окно и 6 вкладок на FXML (`src/main/resources/kg/ecla/garden/*.fxml`) |
+| Java 25, JavaFX | готово | `pom.xml`: `maven.compiler.release` 25, JavaFX 25; окно и 7 вкладок на FXML (`src/main/resources/kg/ecla/garden/*.fxml`) |
 | SQLite через JDBC | готово | `db/GardenDAO.java`, драйвер `org.xerial:sqlite-jdbc`; файл `~/.garden-registry/garden.db` |
 | `PreparedStatement` для каждого значения в SQL | готово | все запросы в `GardenDAO` — `?`-параметры (единственная константа без `?` — `PRAGMA user_version = 3`) |
 | Две связанные таблицы с JOIN | готово | `trees.member_id → members.id`, `waterings.tree_id → trees.id`; JOIN в `searchTrees`, `getWaterings`, `thirstyTrees`, отчётах |
@@ -18,12 +18,13 @@
 | AES-GCM для двух чувствительных столбцов, ключ из пароля (только в памяти) | готово | `members.email`, `trees.location`; `security/FieldCipher`, ключ в `Session`, затирается при выходе; [SECURITY.md](SECURITY.md); тесты `FieldCipherTest`, `GardenDAOTest.emailAndLocationAreEncryptedInTheFile` |
 | Резервная копия и восстановление в выбранный файл | готово | меню Database: `MainController.onBackup/onRestore`, `GardenDAO.backupTo/restoreFrom` (`VACUUM INTO`, проверка файла, `garden.db.before-restore`); тесты `BackupTest` |
 | Сборка (§4.2): groupId `kg.ecla`, Maven wrapper в репозитории, `module-info.java` | готово | `pom.xml`, `mvnw`, `mvnw.cmd`, `.mvn/wrapper/`, `src/main/java/module-info.java` (`requires java.sql`, `org.xerial.sqlitejdbc`, `opens` для JavaFX) |
+| Дополнительно: вкладка Friends из первой версии проекта (чат, звонок, 5 игр по локальной сети) | готово (1.1.0) | пакет `community`, `friends.fxml` + `FriendsController`; в базу не пишет, SQL нет; тесты `LanRoomTest`, `community/game/*Test`; [SECURITY.md](SECURITY.md) |
 | Установщик .exe (jpackage), работает без Java, база в домашней папке | готово | `build-installer.ps1` (jpackage + WiX, своя Java внутри, установка без прав администратора, меню «Пуск» и ярлык); собирается на GitHub Actions `windows-2022`; база в `%USERPROFILE%\.garden-registry` |
 
 ## Что сдаётся
 | Что | Состояние |
 |-----|-----------|
-| GitHub Release v1.0.0 с .exe | готово: [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0), `Garden.Registry-1.0.0.exe` (68 МБ) собран GitHub Actions на Windows и прикреплён 22 декабря |
+| GitHub Release v1.0.0 с .exe | готово (версия 1.1.0 с вкладкой Friends выходит следующим релизом): [Release v1.0.0](https://github.com/edomamutov6-lab/tree-community/releases/tag/v1.0.0), `Garden.Registry-1.0.0.exe` (68 МБ) собран GitHub Actions на Windows и прикреплён 22 декабря |
 | Репозиторий: README.md, исходники, .gitignore, AI_LOG.md; без `target/`, `.db` и паролей | готово: README (описание, скриншоты, сборка через wrapper, сборка установщика, таблицы), [AI_LOG.md](../AI_LOG.md) (запись на каждую сессию, 9 случаев ошибок ИИ), `.gitignore` (`target/`, `*.db`); ссылки на руководство и скринкаст добавятся после записи |
 | UserGuide (PDF, 5–10 страниц, скриншоты) | готово: [docs/UserGuide.pdf](UserGuide.pdf), 10 страниц, исходник `docs/user-guide/` |
 | Скринкаст 5–8 минут с голосом | записан: 6:53, 1080p, мой голос и субтитры; установка `.exe` (чистая Windows), первый аккаунт, неверный пароль, все функции, зашифрованные столбцы в DB Browser, backup и restore, код; загрузка на YouTube (по ссылке) — моя |
