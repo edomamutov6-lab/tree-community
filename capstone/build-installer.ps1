@@ -45,6 +45,7 @@ jpackage --type exe `
     --win-dir-chooser `
     --win-menu --win-menu-group 'Garden Registry' `
     --win-shortcut `
+    --add-launcher 'Garden Registry Second Account=installer\second-account.properties' `
     --win-upgrade-uuid 422c4088-3e12-46c2-af67-c0495b7c2497 `
     --dest target\installer
 if ($LASTEXITCODE -ne 0) { throw 'jpackage failed. Is WiX Toolset 3.14 installed and on PATH?' }
