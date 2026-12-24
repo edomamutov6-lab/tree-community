@@ -16,14 +16,14 @@
       fx:controller="kg.ecla.garden.controller.DashboardController" spacing="12">
     <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
     <HBox spacing="12">
-        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="membersCount" styleClass="stat-number" text="0"/><Label text="members" styleClass="stat-label"/></VBox>
+        <VBox styleClass="stat-card, dark" HBox.hgrow="ALWAYS"><Label fx:id="membersCount" styleClass="stat-number" text="0"/><Label text="members" styleClass="stat-label"/></VBox>
         <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="treesCount" styleClass="stat-number" text="0"/><Label text="trees" styleClass="stat-label"/></VBox>
         <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="wateringsCount" styleClass="stat-number" text="0"/><Label text="waterings" styleClass="stat-label"/></VBox>
-        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS"><Label fx:id="litersCount" styleClass="stat-number" text="0"/><Label text="liters of water" styleClass="stat-label"/></VBox>
+        <VBox styleClass="stat-card, lime" HBox.hgrow="ALWAYS"><Label fx:id="litersCount" styleClass="stat-number" text="0"/><Label text="liters of water" styleClass="stat-label"/></VBox>
     </HBox>
     <HBox spacing="12" VBox.vgrow="ALWAYS">
-        <PieChart fx:id="speciesChart" title="Trees by species" legendVisible="false" prefWidth="340" HBox.hgrow="ALWAYS"/>
-        <BarChart fx:id="litersChart" title="Liters given by each member" legendVisible="false" prefWidth="400" HBox.hgrow="ALWAYS">
+        <PieChart fx:id="speciesChart" styleClass="card" title="Trees by species" legendVisible="false" prefWidth="340" HBox.hgrow="ALWAYS"/>
+        <BarChart fx:id="litersChart" styleClass="card" title="Liters given by each member" legendVisible="false" prefWidth="400" HBox.hgrow="ALWAYS">
             <xAxis><CategoryAxis/></xAxis>
             <yAxis><NumberAxis label="liters"/></yAxis>
         </BarChart>
